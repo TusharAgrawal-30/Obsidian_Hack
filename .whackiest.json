@@ -1,0 +1,13 @@
+{
+  "enforce": "error",
+  "autofix": true,
+  "prompt": true,
+  "body": false,
+  "llm": "auto",
+  "ignore": ["web/public/voice/**"],
+  "rules": [
+    { "pattern": "(^|/)(face|scribe|spoken-code|make-voice)[.]tsx?$", "category": "brainwave", "weight": 0.8 },
+    { "pattern": "^supabase/.*[.]sql$", "category": "blueprint", "weight": 0.6 }
+  ],
+  "readmeSkip": ["features", "how", "security", "start", "api", "contributing"]
+}

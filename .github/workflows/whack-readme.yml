@@ -1,0 +1,36 @@
+name: wHACKiest README
+
+on:
+  push:
+    branches: [main, 'phase-*']
+    paths-ignore:
+      - README.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: whack-readme
+  cancel-in-progress: true
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Generate README
+        run: node .whackiest/bin/whack.js readme --ci
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Commit README
+        run: |
+          git config user.name "whackiest-bot"
+          git config user.email "whackiest-bot@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || (git commit -m "scribble: refresh README from project contents [skip ci]" && git push)

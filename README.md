@@ -116,6 +116,20 @@ The tests include a full run of the server against a temporary folder with video
 
 `npm run tamper -- <card id>` edits a stored card without re-signing it, to show that the card page detects the change. Against the hosted database it needs `--live`.
 
+## Commit messages
+
+Commits start with one of nine types: `whack` (feature), `unbreak` (bug fix), `polish` (UI), `brainwave` (AI/ML), `experiment`, `blueprint` (architecture or refactor), `scribble` (docs), `tune` (performance) or `checkpoint` (tests). For example, `unbreak: keep the delete link after sign-out`.
+
+Install the git hooks once in each clone. They suggest the type and message from your staged changes:
+
+```powershell
+npm run hooks
+```
+
+`npm run commit:preview` shows the suggestion without committing. If `ANTHROPIC_API_KEY` is set in your shell, the staged diff is sent to Claude to refine the suggestion; set `WHACK_LLM=0` to stop that.
+
+`npm run readme` refreshes the generated sections of this file, between the `whack` markers. A GitHub workflow does the same after each push to `main` or a `phase-` branch. The tool is a copy of whackiest-kit in `.whackiest/`.
+
 ## Protections in place
 
 - Passwords are hashed with scrypt. Ten wrong tries lock an account for 15 minutes.
@@ -140,3 +154,60 @@ The tests include a full run of the server against a temporary folder with video
 - Two of the three tasks are drafts.
 - Anyone who knows an assessor's email can lock that account for 15 minutes by guessing wrongly.
 - There is no linter. Type checking rejects unused code.
+
+<!-- whack:start:stack -->
+## Tech stack
+
+| Layer | Technologies |
+| --- | --- |
+| Languages | TypeScript and JavaScript |
+| Frontend | React |
+| Backend | Express |
+| Data | Supabase |
+| AI services | ElevenLabs |
+| Tooling | Vite, Zod, TypeScript, QR codes |
+| Infrastructure & deploy | GitHub Actions, Vercel |
+<!-- whack:end:stack -->
+
+<!-- whack:start:structure -->
+## Project structure
+
+```text
+hunarpass/
+├── .github/   # GitHub workflows and templates
+│   └── workflows/
+├── api/   # API handlers
+│   └── index.js
+├── demo-clips/
+│   ├── test-pattern-other.mp4
+│   ├── test-pattern-reencoded.mp4
+│   └── test-pattern.mp4
+├── rubrics/   # scoring rubrics
+│   ├── brick-course.json
+│   ├── pipe-joint.json
+│   └── wire-joint.json
+├── scripts/   # helper scripts
+│   ├── add-member.ts
+│   ├── copy-models.ts
+│   ├── make-voice.ts
+│   ├── smoke.ts
+│   └── tamper.ts
+├── server/   # backend server code
+│   ├── api.test.ts
+│   ├── app.ts
+│   ├── backend.ts
+│   ├── config.test.ts
+│   ├── config.ts
+│   └── … 13 more
+├── supabase/
+│   └── schema.sql
+├── web/   # web frontend
+│   ├── index.html
+│   ├── public/
+│   ├── src/
+│   ├── tsconfig.json
+│   └── vite.config.ts
+├── package.json   # dependencies and scripts
+└── tsconfig.json
+```
+<!-- whack:end:structure -->
