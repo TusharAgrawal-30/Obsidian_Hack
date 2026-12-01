@@ -1,0 +1,14 @@
+{
+  "id": "wire-joint",
+  "trade": "Electrician",
+  "task": "Join two wires, then prove the joint holds and conducts",
+  "setup": "Battery practice board only. No mains supply.",
+  "steps": [
+    { "id": "isolate", "label": "Shows the battery is disconnected before touching the wires", "critical": true, "physicalTest": false },
+    { "id": "strip", "label": "Strips about 2 cm of insulation from each wire without cutting strands", "critical": false, "physicalTest": false },
+    { "id": "twist", "label": "Twists the bare ends together tightly", "critical": true, "physicalTest": false },
+    { "id": "insulate", "label": "Covers all bare copper with insulating tape", "critical": true, "physicalTest": false },
+    { "id": "pull", "label": "Pull test: the joint holds the weight for 5 seconds on camera", "critical": true, "physicalTest": true },
+    { "id": "lamp", "label": "Continuity test: the lamp lights through the joint for 5 seconds on camera", "critical": true, "physicalTest": true }
+  ]
+}
