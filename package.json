@@ -3,20 +3,24 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env --watch server/main.ts",
-    "dev:web": "vite --config web/vite.config.ts",
-    "build": "vite build --config web/vite.config.ts",
+    "dev:web": "node scripts/copy-models.ts && vite --config web/vite.config.ts",
+    "build": "node scripts/copy-models.ts && vite build --config web/vite.config.ts",
     "start": "node --env-file-if-exists=.env server/main.ts",
-    "test": "node --test \"server/**/*.test.ts\"",
+    "test": "node --test \"server/**/*.test.ts\" \"web/src/**/*.test.ts\"",
     "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
-    "tamper": "node scripts/tamper.ts"
+    "tamper": "node --env-file-if-exists=.env scripts/tamper.ts",
+    "add-member": "node --env-file-if-exists=.env scripts/add-member.ts",
+    "smoke": "node scripts/smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "^5.3.0",
+    "@vladmandic/human": "^3.3.6",
     "express": "^5.3.0",
+    "ffmpeg-static": "^5.2.0",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

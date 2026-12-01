@@ -30,3 +30,16 @@ export function displayName(fullName: string): string {
   const [initial] = graphemes.segment(parts.at(-1)!);
   return initial ? `${first} ${initial.segment.toUpperCase()}` : first;
 }
+
+// A key generated on one computer fails the live site's check, so cards for a shared database need the deployment's key.
+export function maySign(sharedDatabase: boolean, keyFromEnv: boolean): boolean {
+  return !sharedDatabase || keyFromEnv;
+}
+
+export type CardStatus = 'valid' | 'revoked' | 'invalid_signature';
+
+// A changed card is reported as changed even if it was also revoked: that is the stronger warning.
+export function cardStatus(signatureOk: boolean, revoked: boolean): CardStatus {
+  if (!signatureOk) return 'invalid_signature';
+  return revoked ? 'revoked' : 'valid';
+}

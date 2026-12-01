@@ -7,14 +7,16 @@ export function decodeHashes(hashes: string[]): Uint8Array[] {
   return hashes.filter(Boolean).map((h) => new Uint8Array(Buffer.from(h, 'hex')));
 }
 
-export function findReuse(fresh: Uint8Array[], others: Assessment[]): ReuseMatch | null {
+// Another organisation's batch name is not the viewer's to see.
+export function findReuse(fresh: Uint8Array[], others: Assessment[], orgId: string): ReuseMatch | null {
   let best: ReuseMatch | null = null;
   for (const other of others) {
     const earlier = decodeHashes(other.hashes);
     if (!looksReused(fresh, earlier)) continue;
     const ratio = reuseRatio(fresh, earlier);
     if (!best || ratio > best.ratio) {
-      best = { assessmentId: other.id, workerName: displayName(other.workerName), batch: other.batch, ratio };
+      const batch = other.orgId === orgId ? other.batch : '';
+      best = { assessmentId: other.id, workerName: displayName(other.workerName), batch, ratio };
     }
   }
   return best;

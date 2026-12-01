@@ -171,6 +171,20 @@ small {
   cursor: default;
 }
 
+.secondary {
+  background: var(--paper);
+  color: var(--blue);
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-weight: 620;
+}
+
+.secondary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .primary.stop {
   background: var(--fail);
 }
@@ -297,6 +311,20 @@ small {
   padding: 2px 10px;
   border-radius: 3px;
   font-variant-numeric: tabular-nums;
+}
+
+.challenge {
+  position: absolute;
+  inset: auto 12px 12px;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border: 3px solid var(--blue);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 1.5rem;
+  font-weight: 680;
+  line-height: 1.2;
 }
 
 .capture-actions {
@@ -836,4 +864,209 @@ small {
   * {
     scroll-behavior: auto !important;
   }
+}
+
+/* Sign-in, recent list, withdrawal, signing key */
+
+.signed-in {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+button.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--blue);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.witness-line {
+  margin: 0;
+}
+
+.recent {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.recent li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+}
+
+.recent .muted {
+  grid-column: 1;
+  font-size: 14px;
+}
+
+.recent-state {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-size: 14px;
+}
+
+.recent-state.pass {
+  color: var(--pass);
+}
+
+.recent-state.not_passed {
+  color: var(--fail);
+}
+
+.verdict.revoked {
+  background: var(--muted);
+}
+
+.tag-card.withdrawn {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+
+.form.revoke {
+  margin-top: 12px;
+}
+
+.key-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 16px;
+}
+
+.key-facts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.pem {
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 13px;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+/* Identity and the live instruction, on the review page */
+
+.identity {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+
+.identity h2 {
+  margin-top: 0;
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faces figure {
+  margin: 0;
+}
+
+.faces img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--wash);
+}
+
+.faces figcaption {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.faces .reference img {
+  outline: 3px solid var(--blue);
+}
+
+.face-result {
+  font-weight: 640;
+}
+
+.face-result.match {
+  color: var(--pass);
+}
+
+.face-result.unsure,
+.face-result.no_face {
+  color: var(--unsure);
+}
+
+.face-result.no_match {
+  color: var(--fail);
+}
+
+.lookalikes {
+  background: var(--fail-wash);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.identity textarea {
+  width: 100%;
+  min-height: 64px;
+  font: inherit;
+  padding: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.step-marks li.challenge-step {
+  border-left: 4px solid var(--blue);
+}
+
+.card-photos {
+  margin-bottom: 20px;
+}
+
+.card-photo-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-photo-list img {
+  width: 100%;
+  border-radius: 4px;
+  cursor: crosshair;
+}
+
+.card-photo-list .left-out img {
+  opacity: 0.3;
+}
+
+.card-photos .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.card-photos .check input {
+  margin: 4px 0 0;
 }

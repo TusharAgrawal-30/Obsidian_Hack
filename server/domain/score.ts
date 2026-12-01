@@ -1,3 +1,4 @@
+import type { SamePerson } from './face.ts';
 import type { Rubric } from './rubric.ts';
 
 export type Mark = 'done' | 'not_done' | 'cant_tell';
@@ -24,11 +25,19 @@ export function testsWithoutTime(rubric: Rubric, marks: Record<string, StepMark>
     .map((s) => s.id);
 }
 
-export type Blocker = 'reused_video' | 'code_not_heard';
+// A marked second must exist in the video.
+export function timesOutOfRange(marks: Record<string, StepMark>, videoSeconds: number): string[] {
+  return Object.entries(marks)
+    .filter(([, m]) => m.at !== null && m.at >= videoSeconds)
+    .map(([id]) => id);
+}
 
-export function issueBlockers(reusedFrom: string | null, codeCheck: CodeCheck): Blocker[] {
+export type Blocker = 'reused_video' | 'code_not_heard' | 'person_not_confirmed';
+
+export function issueBlockers(reusedFrom: string | null, codeCheck: CodeCheck, samePerson: SamePerson | null): Blocker[] {
   const blockers: Blocker[] = [];
   if (reusedFrom) blockers.push('reused_video');
   if (codeCheck === 'not_heard') blockers.push('code_not_heard');
+  if (samePerson !== null && samePerson !== 'yes') blockers.push('person_not_confirmed');
   return blockers;
 }
