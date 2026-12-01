@@ -120,7 +120,7 @@ Then open the `https://…trycloudflare.com` address on each phone. QR codes use
   - Waves advance on each poll, so there are no timers.
 - **Witness:** a receipt is "on site" if the start code was checked at the door, or if the customer's phone was within 300 m of the worker's. Otherwise it is "confirmed". The server refuses a confirmation from the worker's login, the worker's device cookie, or the worker's phone number.
 - **Ratings:** Bayesian, with a prior of 4 stars weighted as 3 ratings.
-- **Diagnosis:** `claude-opus-5-5` with structured output. The issue id is an enum of catalog ids, so the model can't invent a job or a price. Prices only ever come from `catalog/issues.json`. Any error, timeout or missing key falls back to the picker.
+- **Diagnosis:** Gemini (`gemini-2.5-flash` by default, free tier) with a JSON response schema. The issue id is an enum of catalog ids, so the model can't invent a job or a price. Prices only ever come from `catalog/issues.json`. Any error, timeout or missing key falls back to the picker.
 
 ## Known limits (say them out loud)
 

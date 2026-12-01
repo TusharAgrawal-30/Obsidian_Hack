@@ -47,7 +47,7 @@ The old business plan stays in `hunarpass/docs/MASTER_PLAN.md`. The HunarPass fo
 ### Two daily loops
 1. **Walk-in job: the core, used daily.** The worker taps "Naya kaam" (new job) and picks the work type from the catalog. They agree the amount and show a QR code. The customer scans it on their own phone, with no app or login, and sees the worker's photo, badge and amount. The customer confirms and says whether it is paid. Both sides rate each other, and a **Kaam Receipt** is signed.
 2. **Booked job: the growth loop, Rapido-style.**
-   1. The customer photographs the problem. Claude picks the issue from the catalog and shows the trade, likely part and fair price band.
+   1. The customer photographs the problem. The AI picks the issue from the catalog and shows the trade, likely part and fair price band.
    2. **Fair random pings** go to 3 nearby workers.
    3. The first to accept gets the job and the exact address.
    4. A 4-digit start code is given on arrival, and the worker takes an "after" photo at the end.
@@ -75,13 +75,11 @@ The old business plan stays in `hunarpass/docs/MASTER_PLAN.md`. The HunarPass fo
 - **Customer side:** customers with a low payer score are shown to workers with a warning.
 
 ### Diagnose (`server/diagnose.ts`)
-- **Call:** `@anthropic-ai/sdk` with model `claude-opus-5-5`.
-  - `output_config.effort: "low"`.
-  - `output_config.format` JSON schema where `issueId` is an **enum of catalog ids**, plus `confidence`, `noteEn`, `noteHi` and `safety`.
-  - Refusal `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`).
-- **Image:** one photo, shrunk to 1024 px on the client and sent as base64 JPEG. The system prompt and catalog are cached.
-- **Checks:** read `stop_reason` before parsing.
-- **Fallback:** with no API key or after a 15 s timeout, a catalog picker appears.
+- **Call:** the Gemini REST API (`gemini-2.5-flash` by default, free tier), key in `GEMINI_API_KEY`.
+  - A JSON response schema where `issueId` is an **enum of catalog ids**, plus `confidence`, `noteEn`, `noteHi` and `safety`.
+- **Image:** one photo, shrunk to 1024 px on the client and sent as base64 JPEG.
+- **Checks:** read `finishReason` before parsing.
+- **Fallback:** with no API key or after a 20 s timeout, a catalog picker appears.
 - **Prices** come only from the catalog.
 
 ### Payments
@@ -165,7 +163,7 @@ hunargo/
 | 2–5 | Domain: `job`, `receipt`, `rating`, `payer`, `geo`, `dispatch`, plus tests | Must |
 | 5–9 | API: worker login and online, walk-in job and QR, customer confirm, receipt verify, Khata; booking, poll, inbox, accept, start code, finish | Must |
 | 9–14 | Web: Home, Worker (with walk-in and ping), Confirm, Receipt, Khata, Book; Hindi; voice and vibration | Must |
-| 14–16 | Claude diagnose and fallback picker | Must |
+| 14–16 | AI diagnose and fallback picker | Must |
 | 16–18 | `demo-run.ts`, `tamper.ts`, phone test over HTTPS | Must |
 | 18–20 | Kamai Report (signed summary and page) | Should |
 | 20–21 | Ops live map, guarantee callback, unpaid reminder link | Should |
