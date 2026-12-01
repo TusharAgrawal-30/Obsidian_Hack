@@ -158,7 +158,9 @@ type SetuData = {
 export function SetuPanel({ setup, onChange }: { setup: Setup; onChange: () => void }) {
   const { t, pick } = useT();
   const { data, error, reload } = useLoad<SetuData>('/worker/setu');
-  const [link, setLink] = useState('');
+  // A HunarPass card page sends the worker here as /w?card=<id>, so the link is filled in for them.
+  const [link, setLink] = useState(() => new URLSearchParams(location.search).get('card')?.slice(0, 200) ?? '');
+  const fromPass = new URLSearchParams(location.search).has('card');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const issueName = (id: string) => {
@@ -244,14 +246,16 @@ export function SetuPanel({ setup, onChange }: { setup: Setup; onChange: () => v
           void act(async () => {
             await api('POST', '/worker/cards', { link: link.trim() });
             setLink('');
+            if (fromPass) history.replaceState(null, '', location.pathname);
             reload();
             onChange();
           });
         }}
       >
         <label htmlFor="card-link">{t('link_card')}</label>
+        {fromPass && link && <p className="small ok-text">{t('from_pass')}</p>}
         <div className="row">
-          <input id="card-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder={t('link_card_ph')} autoCapitalize="none" />
+          <input id="card-link" autoFocus={fromPass} value={link} onChange={(e) => setLink(e.target.value)} placeholder={t('link_card_ph')} autoCapitalize="none" />
           <button className="secondary" disabled={busy || link.trim().length < 4}>
             {t('link')}
           </button>

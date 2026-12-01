@@ -81,7 +81,7 @@ const en = {
     pass: { p: 'A witnessed practical test on camera. One signed card for each skill.', when: 'Proves the skill once' },
     go: { p: 'Booking, fair pings and customer signed receipts. A work record the worker owns.', when: 'Proves it on every job' },
     lanesAria: 'What flows between the two apps',
-    lanes: ['Signed card, verified again by HunarGo', "Job reports in HunarPass's own format", 'Signed referral after three clean jobs'],
+    lanes: ['Signed card, verified again by HunarGo', 'Signed field record, checked on the HunarPass card', 'Signed referral, checked by the assessor'],
     a: {
       h: 'Paste a card, get checked',
       p: "HunarGo verifies the HunarPass signature itself, not on HunarPass's word.",
@@ -150,6 +150,7 @@ const en = {
         ['HunarGo checks it itself', "The card signature is verified against HunarPass's published key, not on its word."],
         ['One address only', 'Only the configured HunarPass server is fetched, whatever link a worker pastes. Redirects are refused.'],
         ['Withdrawal travels', 'If HunarPass revokes a card, the safety gate closes and relinking is refused.'],
+        ['HunarPass checks back', "The card page shows the worker's jobs since the test only after checking HunarGo's signature, and applies its own review rule again."],
       ],
     },
   },
@@ -179,6 +180,7 @@ const en = {
     h2: 'Try the whole loop in five minutes.',
     open: 'Open the app',
     map: 'See the live map',
+    pass: "Ramesh's HunarPass card",
     login: (ph: string) => `Phone ${ph}, PIN 1234`,
     people: [
       ['Ramesh Kumar', '9800000001', 'Card live'],
@@ -272,7 +274,7 @@ const hi: Copy = {
     pass: { p: 'कैमरे पर गवाह की मौजूदगी में एक प्रैक्टिकल टेस्ट। हर हुनर का एक साइन किया हुआ कार्ड।', when: 'हुनर एक बार साबित करता है' },
     go: { p: 'बुकिंग, निष्पक्ष पिंग और ग्राहक की साइन की हुई रसीदें। कारीगर के अपने काम का रिकॉर्ड।', when: 'हर काम पर साबित करता है' },
     lanesAria: 'दोनों ऐप के बीच क्या बहता है',
-    lanes: ['साइन किया हुआ कार्ड, जिसे HunarGo फिर से जाँचता है', 'HunarPass के अपने फ़ॉर्मेट में काम की रिपोर्ट', 'तीन साफ़ काम के बाद साइन किया हुआ रेफ़रल'],
+    lanes: ['साइन किया हुआ कार्ड, जिसे HunarGo फिर से जाँचता है', 'साइन किया हुआ काम का रिकॉर्ड, HunarPass कार्ड पर जाँचा गया', 'साइन किया हुआ रेफ़रल, जिसे जाँचकर्ता जाँचता है'],
     a: {
       h: 'कार्ड पेस्ट करें, जाँच पाएँ',
       p: 'HunarGo, HunarPass का हस्ताक्षर ख़ुद जाँचता है, HunarPass के कहने पर नहीं।',
@@ -341,6 +343,7 @@ const hi: Copy = {
         ['HunarGo ख़ुद जाँचता है', 'कार्ड का हस्ताक्षर HunarPass की प्रकाशित कुंजी से जाँचा जाता है, उसके कहने पर नहीं।'],
         ['सिर्फ़ एक पता', 'कारीगर कोई भी लिंक डाले, केवल तय किया हुआ HunarPass सर्वर ही खोला जाता है। रीडायरेक्ट नहीं माने जाते।'],
         ['वापसी भी पहुँचती है', 'HunarPass कार्ड वापस ले ले तो सुरक्षा द्वार बंद हो जाता है और दोबारा जोड़ना मना है।'],
+        ['HunarPass भी जाँचता है', 'कार्ड पेज टेस्ट के बाद के काम तभी दिखाता है जब HunarGo का हस्ताक्षर सही निकले, और समीक्षा का अपना नियम फिर से लगाता है।'],
       ],
     },
   },
@@ -370,6 +373,7 @@ const hi: Copy = {
     h2: 'पाँच मिनट में पूरा चक्र आज़माइए।',
     open: 'ऐप खोलें',
     map: 'लाइव नक्शा देखें',
+    pass: 'रमेश का HunarPass कार्ड',
     login: (ph: string) => `फ़ोन ${ph}, PIN 1234`,
     people: [
       ['रमेश कुमार', '9800000001', 'कार्ड चालू'],

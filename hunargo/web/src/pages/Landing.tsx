@@ -267,6 +267,7 @@ function Guards({ c }: { c: Copy }) {
 
 export function Landing() {
   const setup = useSetup();
+  const passUrl = setup?.setu.hunarpassUrl ?? null;
   // The page language is its own choice, so the app's default (Hindi) is not forced on judges.
   const [lang, setLang] = useState<Lang>('en');
   const c = COPY[lang];
@@ -402,7 +403,7 @@ export function Landing() {
 
             <div className="lp-loop" {...rv()}>
               <Bezel className="lp-node">
-                <h3>HunarPass</h3>
+                <h3>{passUrl ? <a href={passUrl}>HunarPass</a> : 'HunarPass'}</h3>
                 <p>{c.bridge.pass.p}</p>
                 <span className="when">{c.bridge.pass.when}</span>
               </Bezel>
@@ -524,6 +525,11 @@ export function Landing() {
             <div className="lp-cta-row" {...rv(2)}>
               <Btn to="/start" kind="primary">{c.final.open}</Btn>
               <Btn to="/ops" kind="ghost">{c.final.map}</Btn>
+              {passUrl && (
+                <Btn href={`${passUrl}/c/${CARD}`} kind="ghost">
+                  {c.final.pass}
+                </Btn>
+              )}
             </div>
             <div className="lp-logins" {...rv()}>
               {people.map(([n, ph, st]) => (

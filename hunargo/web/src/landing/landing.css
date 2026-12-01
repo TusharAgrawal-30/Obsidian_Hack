@@ -718,6 +718,14 @@ html:has(.lp) {
   font-weight: 760;
   letter-spacing: -0.015em;
 }
+
+.lp .lp-node h3 a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--acc);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
 .lp .lp-node p {
   color: var(--tx-2);
   margin-top: 12px;
@@ -1356,6 +1364,14 @@ html:has(.lp) {
   .lp .lp-logins {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* Narrow phones: the state chip drops under the name instead of running off the card. */
+  .lp .lp-login {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .lp .lp-cta-row .lp-btn {
+    max-width: 100%;
+  }
   .lp .lp-bento {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1464,4 +1480,12 @@ html:has(.lp) {
 .lp[lang='hi'] .lp-step-n {
   font-family: 'Anek Devanagari Variable', var(--display);
   font-stretch: 100%;
+}
+
+@media (max-width: 380px) {
+  .lp .lp-cta-row .lp-btn {
+    padding-left: 20px;
+    font-size: 0.94rem;
+    gap: 10px;
+  }
 }

@@ -64,6 +64,11 @@ export function Referral({ id }: { id: string }) {
       </ul>
       <p className="small">📈 {t('demand', { jobs: p.demand.jobs30d, km: p.demand.radiusKm, cards: p.demand.liveCardsNearby })}</p>
       <p className="hint">{t('referral_note')}</p>
+      {setup?.setu.hunarpassUrl && data.status === 'valid' && !data.expired && (
+        <a className="button go block" href={`${setup.setu.hunarpassUrl}/g/${id}`}>
+          {t('referral_to_pass')} →
+        </a>
+      )}
       <Qr path={`/f/${id}`} label={t('referral_page')} />
       <p className="hint center">
         HunarGo {t('key')}: <code>{data.keyFingerprint}</code> · {day(p.expiresAt, lang)}

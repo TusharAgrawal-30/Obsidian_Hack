@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { configProblems } from './config.ts';
 import { SECURITY_HEADERS } from './headers.ts';
 import { apiRoutes, errorHandler, mediaRoutes } from './routes.ts';
+import { setuRoutes } from './setu.ts';
 
 const problems = configProblems(process.env);
 if (problems.length) throw new Error(`HunarPass cannot start: ${problems.join('; ')}`);
@@ -18,6 +19,8 @@ app.use((_req, res, next) => {
   res.set(SECURITY_HEADERS);
   next();
 });
+// Setu, the bridge to HunarGo, sits beside the main API so it can be read and removed on its own.
+app.use('/api/setu', setuRoutes());
 app.use('/api', apiRoutes());
 app.use('/media', mediaRoutes());
 
