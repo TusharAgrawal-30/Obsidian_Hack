@@ -1,32 +1,118 @@
-import { useEffect, useRef, useState } from 'react';
-import { api, clock, type Card } from '../api.ts';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { api, clock, errorCode, type Card, type SignedCard } from '../api.ts';
+import { identityStatement, videoStatement } from '../card-text.ts';
+import { useText, type Lang, type TextKey } from '../i18n.ts';
+import { LangSwitch } from '../LangSwitch.tsx';
+import { go } from '../nav.ts';
+import { Problem } from '../Problem.tsx';
 
-const MARK_TEXT = { done: 'Done', not_done: 'Not done', cant_tell: "Can't tell" } as const;
+const MARK_KEY = { done: 'mark_done', not_done: 'mark_not_done', cant_tell: 'mark_cant_tell' } as const;
+const CODE_KEY = { heard: 'code_heard', not_heard: 'code_not_heard', not_checked: 'code_not_checked' } as const;
+
+const VERDICT: Record<SignedCard['status'], { title: TextKey; text: TextKey }> = {
+  valid: { title: 'valid_title', text: 'valid_text' },
+  revoked: { title: 'revoked_title', text: 'revoked_text' },
+  invalid_signature: { title: 'invalid_title', text: 'invalid_text' },
+};
+
+const longDate = (d: string | number, lang: Lang) =>
+  new Date(d).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+
+// For the issuing organisation's staff, so it stays in English.
+function Revoke({ credentialId, onDone }: { credentialId: string; onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError(null);
+    try {
+      await api.revoke(credentialId, String(new FormData(e.currentTarget).get('reason')));
+      onDone();
+    } catch (err) {
+      const code = errorCode(err);
+      setError(
+        code === 'invalid_request'
+          ? 'Give a reason of at least three characters.'
+          : code === 'sign_in'
+            ? 'Your sign-in ran out. Sign in again, then withdraw the card.'
+            : 'Could not withdraw the card. Check the connection and try again.',
+      );
+    }
+  }
+
+  if (!open) {
+    return (
+      <button className="link" onClick={() => setOpen(true)}>
+        Withdraw this card
+      </button>
+    );
+  }
+  return (
+    <form className="form revoke" onSubmit={submit}>
+      <label>
+        Reason, shown on the card
+        <input name="reason" required minLength={3} maxLength={300} placeholder="e.g. Witness found the wrong worker on video" />
+      </label>
+      {error && <p className="error">{error}</p>}
+      <button className="primary stop" type="submit">
+        Withdraw the card
+      </button>
+    </form>
+  );
+}
 
 export function CardPage({ credentialId }: { credentialId: string }) {
+  const { lang, setLang, t } = useText();
   const [data, setData] = useState<Card | null>(null);
-  const [missing, setMissing] = useState(false);
+  const [problem, setProblem] = useState<'missing' | 'unreachable' | null>(null);
+  const [issuer, setIssuer] = useState(false);
   const player = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    api.card(credentialId).then(setData, () => setMissing(true));
-  }, [credentialId]);
+  // "No such card" is a statement about the card, so it is shown only when the server says exactly that.
+  function reload() {
+    setProblem(null);
+    api.card(credentialId).then(setData, (err) => setProblem(errorCode(err) === 'not_found' ? 'missing' : 'unreachable'));
+  }
 
-  if (missing) {
+  useEffect(reload, [credentialId]);
+
+  useEffect(() => {
+    if (data) api.me().then((me) => setIssuer(me.org.id === data.issuerOrgId), () => setIssuer(false));
+  }, [data?.issuerOrgId]);
+
+  const languages = <LangSwitch lang={lang} onChange={setLang} note={t('lang_note')} />;
+
+  if (problem === 'unreachable') return <Problem message={t('card_unreachable')} action={t('try_again')} onAction={reload} />;
+  if (problem === 'missing') {
     return (
       <section className="card-page">
+        {languages}
         <div className="verdict invalid">
-          <p className="verdict-title">No such card</p>
-          <p>Nothing was issued under this link. Treat any paper copy of it as unverified.</p>
+          <p className="verdict-title">{t('no_card_title')}</p>
+          <p>{t('no_card_text')}</p>
         </div>
       </section>
     );
   }
-  if (!data) return <p className="page-note">Checking the signature</p>;
+  if (!data) return <p className="page-note">{t('checking_card')}</p>;
 
-  const { card, status } = data;
+  if (data.status === 'deleted') {
+    return (
+      <section className="card-page">
+        {languages}
+        <div className="verdict deleted">
+          <p className="verdict-title">{t('deleted_title')}</p>
+          <p>{data.deletedAt ? t('deleted_text', { date: longDate(data.deletedAt, lang) }) : t('deleted_text_undated')}</p>
+        </div>
+      </section>
+    );
+  }
+
+  const { card, status, hi } = data;
   const valid = status === 'valid';
-  const issued = new Date(card.issuedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+  // Hindi is shown only where the server confirmed it matches the signed English.
+  const local = lang === 'hi' ? hi : null;
 
   function seek(second: number) {
     if (!player.current) return;
@@ -36,32 +122,32 @@ export function CardPage({ credentialId }: { credentialId: string }) {
 
   return (
     <section className="card-page">
-      <div className={`verdict ${valid ? 'valid' : 'invalid'}`}>
-        <p className="verdict-title">{valid ? 'Signature valid' : 'Signature does not match'}</p>
-        <p>
-          {valid
-            ? 'This card has not been changed since HunarPass issued it.'
-            : 'Someone changed this card after it was issued. Do not rely on anything below.'}
-        </p>
+      {languages}
+      <div className={`verdict ${status === 'invalid_signature' ? 'invalid' : status}`}>
+        <p className="verdict-title">{t(VERDICT[status].title)}</p>
+        <p>{t(VERDICT[status].text)}</p>
+        {status === 'revoked' && data.revoked && <p>{t('withdrawn_on', { date: longDate(data.revoked.at, lang), reason: data.revoked.reason })}</p>}
       </div>
 
-      <article className={`tag-card${valid ? '' : ' void'}`}>
+      <article className={`tag-card${valid ? '' : status === 'revoked' ? ' withdrawn' : ' void'}`}>
         <div className="tag-top">
           <div>
-            <p className="tag-trade">{card.trade}</p>
+            <p className="tag-trade">{local?.trade ?? card.trade}</p>
             <h1 className="tag-name">{card.worker}</h1>
-            <p className="tag-task">{card.task}</p>
+            <p className="tag-task">{local?.task ?? card.task}</p>
           </div>
-          <img className="qr" src={`/api/credentials/${card.id}/qr.svg`} alt="QR code linking to this page" width={132} height={132} />
+          <img className="qr" src={`/api/credentials/${card.id}/qr.svg`} alt={t('qr_alt')} width={132} height={132} />
         </div>
+
+        {card.draftRubric && <p className="draft-note">{t('draft_task')}</p>}
 
         <dl className="tag-facts">
           <div>
-            <dt>Result</dt>
-            <dd className="stamp">Passed</dd>
+            <dt>{t('result')}</dt>
+            <dd className="stamp">{t('passed')}</dd>
           </div>
           <div>
-            <dt>Witnessed by</dt>
+            <dt>{t('witnessed_by')}</dt>
             <dd>
               {card.witness.name}
               <br />
@@ -69,54 +155,82 @@ export function CardPage({ credentialId }: { credentialId: string }) {
             </dd>
           </div>
           <div>
-            <dt>Batch</dt>
+            <dt>{t('batch_label')}</dt>
             <dd>{card.batch}</dd>
           </div>
           <div>
-            <dt>Issued</dt>
-            <dd>{issued}</dd>
+            <dt>{t('issued')}</dt>
+            <dd>{longDate(card.issuedAt, lang)}</dd>
           </div>
           <div>
-            <dt>Video</dt>
-            <dd>{card.source === 'camera' ? 'Recorded live in the app' : 'Uploaded file, not recorded live'}</dd>
+            <dt>{t('video')}</dt>
+            <dd>{t(videoStatement(card))}</dd>
           </div>
+          {card.challenge && (
+            <div>
+              <dt>{t('live_instruction')}</dt>
+              <dd>{t('done_at', { text: card.challenge.text, time: clock(card.challenge.at) })}</dd>
+            </div>
+          )}
+          {card.face && (
+            <div>
+              <dt>{t('same_person')}</dt>
+              <dd>{t('same_person_text')}</dd>
+            </div>
+          )}
+          {card.idSeen && (
+            <div>
+              <dt>{t('id_seen')}</dt>
+              <dd>{t(`id_${card.idSeen}`)}</dd>
+            </div>
+          )}
           <div>
-            <dt>Spoken code</dt>
-            <dd>{card.codeCheck === 'heard' ? 'Heard' : card.codeCheck === 'not_checked' ? 'Not checked' : 'Not heard'}</dd>
+            <dt>{t('spoken_code')}</dt>
+            <dd>{t(CODE_KEY[card.codeCheck])}</dd>
           </div>
         </dl>
 
-        <h2>What the witness saw</h2>
+        <h2>{t('what_seen')}</h2>
         <ol className="evidence">
           {card.steps.map((s, i) => (
             <li key={s.id}>
-              {data.frames[s.at ?? -1] ? (
+              {data.evidence[s.id] && s.at != null ? (
                 <button className="evidence-frame" onClick={() => seek(s.at!)}>
-                  <img src={data.frames[s.at!]} alt={`Video at ${clock(s.at!)}`} loading="lazy" />
+                  <img src={data.evidence[s.id]} alt={t('step_photo_alt', { n: i + 1, time: clock(s.at) })} loading="lazy" />
                   <span className="t">{clock(s.at!)}</span>
                 </button>
               ) : (
-                <span className="evidence-frame empty">{s.at != null ? clock(s.at) : 'no time'}</span>
+                <span className="evidence-frame empty">{s.at != null ? clock(s.at) : t('no_time')}</span>
               )}
               <span className="n">{i + 1}</span>
-              <span className="evidence-label">{s.label}</span>
-              <span className={`evidence-mark ${s.mark}`}>{MARK_TEXT[s.mark]}</span>
+              <span className="evidence-label">{local?.steps[s.id] ?? s.label}</span>
+              <span className={`evidence-mark ${s.mark}`}>{t(MARK_KEY[s.mark])}</span>
             </li>
           ))}
         </ol>
+        {local && <p className="muted">{t('steps_in_english')}</p>}
 
         {data.video ? (
           <video ref={player} src={data.video} controls playsInline className="player" />
         ) : (
-          valid && <p className="muted">The worker chose not to share the video. The steps and times above are the record.</p>
+          valid && (
+            <p className="muted">
+              {t('video_not_shared')}
+              {Object.keys(data.evidence).length > 0 && ` ${t('faces_blurred')}`}
+            </p>
+          )
         )}
 
         <footer className="tag-foot">
-          <p className="disclaimer">Verified practical demonstration. Not a licence.</p>
+          <p className="disclaimer">{t('disclaimer')}</p>
           <p className="muted">
-            The witness checked who did the task. HunarPass does not check faces or ID documents. Card {card.id}, signing key{' '}
-            {data.keyFingerprint}.
+            {t(identityStatement(card))} {t('card_footer', { id: card.id })}{' '}
+            <a href="/keys" onClick={(e) => (e.preventDefault(), go('/keys'))}>
+              {data.keyFingerprint}
+            </a>
+            .
           </p>
+          {issuer && status === 'valid' && <Revoke credentialId={card.id} onDone={reload} />}
         </footer>
       </article>
     </section>

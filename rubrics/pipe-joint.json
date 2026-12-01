@@ -1,0 +1,28 @@
+{
+  "id": "pipe-joint",
+  "trade": "Plumber",
+  "task": "Join two threaded pipes with a coupler, then prove the joint does not leak under pressure",
+  "setup": "Threaded 1/2 inch pipe pieces, a coupler, an end cap, thread tape and a hand test pump with a gauge. Cold water only.",
+  "draft": true,
+  "steps": [
+    { "id": "inspect", "label": "Shows that both pipe threads are clean and undamaged", "critical": false, "physicalTest": false },
+    { "id": "tape", "label": "Wraps thread tape clockwise, 4 to 6 turns, on each outside thread", "critical": true, "physicalTest": false },
+    { "id": "tighten", "label": "Screws both pipes into the coupler by hand, then tightens them with a pipe wrench", "critical": true, "physicalTest": false },
+    { "id": "fill", "label": "Closes one end with the cap and fills the pipe with water", "critical": false, "physicalTest": false },
+    { "id": "pressure", "label": "Pressure test: pumps to the gauge mark and the needle stays still for 30 seconds on camera", "critical": true, "physicalTest": true },
+    { "id": "dry", "label": "Leak test: wipes the joint and holds a dry tissue to it for 10 seconds on camera; the tissue stays dry", "critical": true, "physicalTest": true }
+  ],
+  "hi": {
+    "trade": "प्लंबर",
+    "task": "चूड़ी वाले दो पाइप कपलर से जोड़ें, फिर दिखाएँ कि दबाव में जोड़ से पानी नहीं रिसता",
+    "setup": "चूड़ी वाले आधा इंच के पाइप के टुकड़े, एक कपलर, एक एंड कैप, थ्रेड टेप और गेज वाला हैंड टेस्ट पंप। सिर्फ़ ठंडा पानी।",
+    "steps": {
+      "inspect": "दिखाते हैं कि दोनों पाइपों की चूड़ियाँ साफ़ हैं और टूटी नहीं हैं",
+      "tape": "हर बाहरी चूड़ी पर थ्रेड टेप घड़ी की दिशा में 4 से 6 बार लपेटते हैं",
+      "tighten": "दोनों पाइप हाथ से कपलर में कसते हैं, फिर पाइप रिंच से टाइट करते हैं",
+      "fill": "एक सिरा कैप से बंद करके पाइप में पानी भरते हैं",
+      "pressure": "दबाव की जाँच: गेज के निशान तक पंप करते हैं और सुई 30 सेकंड तक नहीं हिलती, कैमरे के सामने",
+      "dry": "रिसाव की जाँच: जोड़ को पोंछकर उस पर 10 सेकंड तक सूखा टिशू लगाते हैं और टिशू सूखा रहता है, कैमरे के सामने"
+    }
+  }
+}

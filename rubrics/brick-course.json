@@ -1,0 +1,28 @@
+{
+  "id": "brick-course",
+  "trade": "Mason",
+  "task": "Lay one course of bricks in cement mortar, then prove it is level and plumb",
+  "setup": "Five bricks, mixed mortar, a trowel, a spirit level and a string line on a flat base.",
+  "draft": true,
+  "steps": [
+    { "id": "bed", "label": "Spreads an even bed of mortar about 10 mm thick", "critical": false, "physicalTest": false },
+    { "id": "lay", "label": "Butters the end of each brick and presses it into place along the string line", "critical": true, "physicalTest": false },
+    { "id": "joints", "label": "Keeps every joint about 10 mm wide and filled", "critical": true, "physicalTest": false },
+    { "id": "clean", "label": "Cuts the spare mortar off the face with the trowel", "critical": false, "physicalTest": false },
+    { "id": "level", "label": "Level test: the spirit level lying on top shows the bubble centred for 5 seconds on camera", "critical": true, "physicalTest": true },
+    { "id": "plumb", "label": "Plumb test: the spirit level held upright against the face shows the bubble centred for 5 seconds on camera", "critical": true, "physicalTest": true }
+  ],
+  "hi": {
+    "trade": "राजमिस्त्री",
+    "task": "सीमेंट के मसाले में ईंटों का एक रद्दा लगाएँ, फिर दिखाएँ कि वह लेवल में है और सीधा खड़ा है",
+    "setup": "पाँच ईंटें, तैयार मसाला, करनी, स्पिरिट लेवल और समतल आधार पर बँधी एक डोरी।",
+    "steps": {
+      "bed": "लगभग 10 मिमी मोटी, एक जैसी मसाले की परत बिछाते हैं",
+      "lay": "हर ईंट के सिरे पर मसाला लगाकर उसे डोरी की सीध में दबाकर जमाते हैं",
+      "joints": "हर जोड़ लगभग 10 मिमी चौड़ा और भरा हुआ रखते हैं",
+      "clean": "करनी से सामने का बचा हुआ मसाला काटकर हटाते हैं",
+      "level": "लेवल की जाँच: ऊपर रखे स्पिरिट लेवल का बुलबुला 5 सेकंड तक बीच में दिखता है, कैमरे के सामने",
+      "plumb": "साहुल की जाँच: सामने सीधा खड़ा रखा स्पिरिट लेवल 5 सेकंड तक बुलबुला बीच में दिखाता है, कैमरे के सामने"
+    }
+  }
+}

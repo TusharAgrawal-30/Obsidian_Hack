@@ -3,6 +3,7 @@
   "trade": "Electrician",
   "task": "Join two wires, then prove the joint holds and conducts",
   "setup": "Battery practice board only. No mains supply.",
+  "draft": false,
   "steps": [
     { "id": "isolate", "label": "Shows the battery is disconnected before touching the wires", "critical": true, "physicalTest": false },
     { "id": "strip", "label": "Strips about 2 cm of insulation from each wire without cutting strands", "critical": false, "physicalTest": false },
@@ -10,5 +11,18 @@
     { "id": "insulate", "label": "Covers all bare copper with insulating tape", "critical": true, "physicalTest": false },
     { "id": "pull", "label": "Pull test: the joint holds the weight for 5 seconds on camera", "critical": true, "physicalTest": true },
     { "id": "lamp", "label": "Continuity test: the lamp lights through the joint for 5 seconds on camera", "critical": true, "physicalTest": true }
-  ]
+  ],
+  "hi": {
+    "trade": "इलेक्ट्रीशियन",
+    "task": "दो तार जोड़ें, फिर दिखाएँ कि जोड़ मज़बूत है और उसमें से करंट जाता है",
+    "setup": "सिर्फ़ बैटरी वाला अभ्यास बोर्ड। मेन बिजली नहीं।",
+    "steps": {
+      "isolate": "तारों को छूने से पहले दिखाते हैं कि बैटरी हटी हुई है",
+      "strip": "हर तार का लगभग 2 सेमी इंसुलेशन छीलते हैं, अंदर के बारीक तार काटे बिना",
+      "twist": "खुले सिरों को आपस में कसकर मरोड़ते हैं",
+      "insulate": "सारा खुला तांबा इंसुलेशन टेप से ढकते हैं",
+      "pull": "खिंचाव की जाँच: जोड़ 5 सेकंड तक वज़न थामे रहता है, कैमरे के सामने",
+      "lamp": "करंट की जाँच: जोड़ से होकर बल्ब 5 सेकंड तक जलता है, कैमरे के सामने"
+    }
+  }
 }

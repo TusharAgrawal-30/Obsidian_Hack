@@ -1,12 +1,28 @@
 import '@fontsource-variable/anek-latin/wdth.css';
 import './styles.css';
-import { StrictMode, useEffect, useState } from 'react';
+import { Component, StrictMode, useEffect, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { StartPage } from './pages/StartPage.tsx';
 import { RecordPage } from './pages/RecordPage.tsx';
 import { ReviewPage } from './pages/ReviewPage.tsx';
 import { CardPage } from './pages/CardPage.tsx';
+import { KeysPage } from './pages/KeysPage.tsx';
+import { DeletePage } from './pages/DeletePage.tsx';
+import { Problem } from './Problem.tsx';
 import { go } from './nav.ts';
+
+class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <Problem message="This page stopped working." action="Reload" onAction={() => location.reload()} />;
+  }
+}
 
 function App() {
   const [path, setPath] = useState(location.pathname);
@@ -30,15 +46,21 @@ function App() {
         </header>
       )}
       <main>
-        {page === 's' && id ? (
-          <RecordPage key={id} sessionId={id} />
-        ) : page === 'a' && id ? (
-          <ReviewPage key={id} assessmentId={id} />
-        ) : isCard ? (
-          <CardPage key={id} credentialId={id} />
-        ) : (
-          <StartPage />
-        )}
+        <Boundary key={path}>
+          {page === 's' && id ? (
+            <RecordPage key={id} sessionId={id} />
+          ) : page === 'a' && id ? (
+            <ReviewPage key={id} assessmentId={id} />
+          ) : isCard ? (
+            <CardPage key={id} credentialId={id} />
+          ) : page === 'd' && id ? (
+            <DeletePage key={id} credentialId={id} />
+          ) : page === 'keys' ? (
+            <KeysPage />
+          ) : (
+            <StartPage />
+          )}
+        </Boundary>
       </main>
     </>
   );
