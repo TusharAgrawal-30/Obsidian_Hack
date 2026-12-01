@@ -1,0 +1,32 @@
+{
+  "trades": [
+    { "id": "electrician", "en": "Electrician", "hi": "बिजली मिस्त्री" },
+    { "id": "plumber", "en": "Plumber", "hi": "प्लंबर" },
+    { "id": "carpenter", "en": "Carpenter", "hi": "बढ़ई" },
+    { "id": "appliance", "en": "AC & appliance", "hi": "एसी और उपकरण" },
+    { "id": "painter", "en": "Painter", "hi": "पेंटर" }
+  ],
+  "issues": [
+    { "id": "switch_board", "trade": "electrician", "en": "Switch or socket not working", "hi": "स्विच या सॉकेट काम नहीं कर रहा", "min": 100, "max": 250, "parts": "Modular switch or socket", "partsHi": "मॉड्यूलर स्विच या सॉकेट", "safety": "Do not touch the board. Switch off the MCB if it smells of burning.", "safetyHi": "बोर्ड को न छुएँ। जलने की गंध हो तो MCB बंद करें।" },
+    { "id": "fan_repair", "trade": "electrician", "en": "Ceiling fan not running or slow", "hi": "छत का पंखा नहीं चल रहा या धीमा है", "min": 200, "max": 450, "parts": "Fan capacitor or regulator", "partsHi": "पंखे का कैपेसिटर या रेगुलेटर", "safety": "Switch the fan off at the wall.", "safetyHi": "पंखे को दीवार के स्विच से बंद करें।" },
+    { "id": "light_fitting", "trade": "electrician", "en": "Install or replace a light", "hi": "लाइट लगाना या बदलना", "min": 150, "max": 300, "parts": "Holder, wire, screws", "partsHi": "होल्डर, तार, पेंच", "safety": "", "safetyHi": "" },
+    { "id": "mcb_trip", "trade": "electrician", "en": "Power keeps tripping (MCB)", "hi": "बार-बार बिजली कट जाती है (MCB)", "min": 250, "max": 600, "parts": "MCB, wire", "partsHi": "MCB, तार", "safety": "Keep the MCB off until the electrician comes.", "safetyHi": "मिस्त्री आने तक MCB बंद रखें।" },
+    { "id": "wiring_fault", "trade": "electrician", "en": "Sparking or burnt wire", "hi": "चिंगारी या जला हुआ तार", "min": 300, "max": 800, "parts": "Wire, insulation tape, junction box", "partsHi": "तार, टेप, जंक्शन बॉक्स", "safety": "Switch off the main supply now. Do not touch anything.", "safetyHi": "अभी मेन सप्लाई बंद करें। कुछ भी न छुएँ।" },
+    { "id": "tap_leak", "trade": "plumber", "en": "Dripping or leaking tap", "hi": "नल टपक रहा है", "min": 200, "max": 350, "parts": "Tap washer or 15 mm cartridge", "partsHi": "नल का वॉशर या 15 mm कार्ट्रिज", "safety": "", "safetyHi": "" },
+    { "id": "pipe_leak", "trade": "plumber", "en": "Leaking pipe or joint", "hi": "पाइप या जोड़ से पानी रिस रहा है", "min": 250, "max": 600, "parts": "Coupler, PTFE tape, pipe piece", "partsHi": "कपलर, टेफ्लॉन टेप, पाइप", "safety": "Close the main water valve.", "safetyHi": "पानी का मेन वाल्व बंद करें।" },
+    { "id": "drain_block", "trade": "plumber", "en": "Blocked sink or drain", "hi": "सिंक या नाली जाम है", "min": 200, "max": 500, "parts": "Drain cleaner, trap", "partsHi": "ड्रेन क्लीनर, ट्रैप", "safety": "", "safetyHi": "" },
+    { "id": "flush_tank", "trade": "plumber", "en": "Toilet flush not working", "hi": "फ्लश काम नहीं कर रहा", "min": 250, "max": 550, "parts": "Flush valve or fill valve", "partsHi": "फ्लश वाल्व या फिल वाल्व", "safety": "", "safetyHi": "" },
+    { "id": "water_motor", "trade": "plumber", "en": "Water motor or tank overflow", "hi": "मोटर या टंकी ओवरफ्लो", "min": 300, "max": 700, "parts": "Float switch, foot valve", "partsHi": "फ्लोट स्विच, फुट वाल्व", "safety": "Switch the motor off.", "safetyHi": "मोटर बंद करें।" },
+    { "id": "door_lock", "trade": "carpenter", "en": "Door lock or handle broken", "hi": "दरवाज़े का ताला या हैंडल टूटा है", "min": 200, "max": 500, "parts": "Lock set, screws", "partsHi": "ताला, पेंच", "safety": "", "safetyHi": "" },
+    { "id": "door_hinge", "trade": "carpenter", "en": "Door or cupboard hinge loose", "hi": "दरवाज़े या अलमारी का कब्ज़ा ढीला है", "min": 150, "max": 400, "parts": "Hinges, screws", "partsHi": "कब्ज़े, पेंच", "safety": "", "safetyHi": "" },
+    { "id": "furniture_fix", "trade": "carpenter", "en": "Broken chair, bed or drawer", "hi": "टूटी कुर्सी, पलंग या दराज़", "min": 250, "max": 700, "parts": "Wood glue, brackets, channel", "partsHi": "फेविकोल, ब्रैकेट, चैनल", "safety": "", "safetyHi": "" },
+    { "id": "ac_service", "trade": "appliance", "en": "AC not cooling or needs service", "hi": "एसी ठंडा नहीं कर रहा या सर्विस चाहिए", "min": 450, "max": 900, "parts": "Filter clean; gas only if needed", "partsHi": "फ़िल्टर सफ़ाई; ज़रूरत हो तो गैस", "safety": "", "safetyHi": "" },
+    { "id": "geyser", "trade": "appliance", "en": "Geyser not heating", "hi": "गीज़र गरम नहीं कर रहा", "min": 300, "max": 800, "parts": "Thermostat or heating element", "partsHi": "थर्मोस्टैट या हीटिंग एलिमेंट", "safety": "Switch the geyser off at the wall.", "safetyHi": "गीज़र को दीवार के स्विच से बंद करें।" },
+    { "id": "washing_machine", "trade": "appliance", "en": "Washing machine not draining or spinning", "hi": "वॉशिंग मशीन पानी नहीं निकाल रही या घूम नहीं रही", "min": 350, "max": 900, "parts": "Drain pump or belt", "partsHi": "ड्रेन पंप या बेल्ट", "safety": "", "safetyHi": "" },
+    { "id": "ro_purifier", "trade": "appliance", "en": "Water purifier (RO) problem", "hi": "पानी का फ़िल्टर (RO) ख़राब", "min": 300, "max": 1200, "parts": "Filter candle or membrane", "partsHi": "फ़िल्टर कैंडल या मेम्ब्रेन", "safety": "", "safetyHi": "" },
+    { "id": "wall_patch", "trade": "painter", "en": "Damp patch or wall touch-up", "hi": "दीवार पर सीलन या टच-अप", "min": 400, "max": 1200, "parts": "Putty, primer, paint", "partsHi": "पुट्टी, प्राइमर, पेंट", "safety": "", "safetyHi": "" },
+    { "id": "room_paint", "trade": "painter", "en": "Paint one room", "hi": "एक कमरे की पुताई", "min": 2500, "max": 6000, "parts": "Paint, putty, primer", "partsHi": "पेंट, पुट्टी, प्राइमर", "safety": "", "safetyHi": "" },
+    { "id": "other_electric", "trade": "electrician", "en": "Other electrical work", "hi": "बिजली का कोई और काम", "min": 150, "max": 800, "parts": "", "partsHi": "", "safety": "", "safetyHi": "" },
+    { "id": "other_plumbing", "trade": "plumber", "en": "Other plumbing work", "hi": "पानी/नल का कोई और काम", "min": 150, "max": 800, "parts": "", "partsHi": "", "safety": "", "safetyHi": "" }
+  ]
+}
