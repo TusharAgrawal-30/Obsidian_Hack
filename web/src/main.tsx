@@ -10,6 +10,7 @@ import { KeysPage } from './pages/KeysPage.tsx';
 import { DeletePage } from './pages/DeletePage.tsx';
 import { Problem } from './Problem.tsx';
 import { go } from './nav.ts';
+import { FieldStrip, ReferralPage, useHunarGo } from './setu.tsx';
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -34,6 +35,7 @@ function App() {
 
   const [, page, id] = path.split('/');
   const isCard = page === 'c' && id;
+  const hunargo = useHunarGo();
 
   return (
     <>
@@ -43,6 +45,11 @@ function App() {
             HunarPass
           </a>
           <span className="masthead-note">Practical assessment record</span>
+          {hunargo && (
+            <a className="masthead-go" href={hunargo}>
+              HunarGo →
+            </a>
+          )}
         </header>
       )}
       <main>
@@ -52,7 +59,12 @@ function App() {
           ) : page === 'a' && id ? (
             <ReviewPage key={id} assessmentId={id} />
           ) : isCard ? (
-            <CardPage key={id} credentialId={id} />
+            <>
+              <CardPage key={id} credentialId={id} />
+              <FieldStrip key={`f-${id}`} credentialId={id} />
+            </>
+          ) : page === 'g' && id ? (
+            <ReferralPage key={id} referralId={id} />
           ) : page === 'd' && id ? (
             <DeletePage key={id} credentialId={id} />
           ) : page === 'keys' ? (

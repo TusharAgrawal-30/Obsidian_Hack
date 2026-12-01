@@ -1,0 +1,203 @@
+/* Setu: the HunarGo strip under a card, and the referral page. Same paper, ink and rules as the card. */
+
+.setu-strip {
+  max-width: 720px;
+  margin: 28px auto 0;
+  padding: 18px 20px 16px;
+  border: 2px solid var(--ink);
+  border-left-width: 10px;
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+.setu-strip p {
+  margin: 0;
+}
+
+.setu-strip.setu-ok {
+  border-color: var(--pass);
+}
+
+.setu-strip.setu-warn,
+.setu-strip.setu-bad {
+  border-color: var(--fail);
+  background: var(--fail-wash);
+}
+
+.setu-strip.setu-quiet {
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
+.setu-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.setu-label {
+  font-size: 14px;
+  font-weight: 620;
+  color: var(--blue);
+}
+
+.setu-state {
+  font-size: 22px;
+  font-weight: 720;
+  font-stretch: 80%;
+}
+
+.setu-ok .setu-state {
+  color: var(--pass);
+}
+
+.setu-warn .setu-state {
+  color: var(--fail);
+}
+
+.setu-from {
+  margin-top: 4px !important;
+  color: var(--muted);
+}
+
+.setu-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px 20px;
+  margin: 16px 0 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.setu-facts dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.setu-facts dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 680;
+  font-stretch: 85%;
+  font-variant-numeric: tabular-nums;
+}
+
+.setu-review {
+  font-weight: 600;
+  color: var(--fail);
+  margin-bottom: 8px !important;
+}
+
+.setu-sig {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.setu-go {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 10px;
+  font-weight: 620;
+  color: var(--blue);
+  text-decoration: none;
+  border-bottom: 2px solid currentColor;
+}
+
+.setu-go:hover span {
+  transform: translateX(3px);
+}
+
+.setu-go span {
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.setu-referral h1 {
+  font-size: clamp(30px, 6vw, 44px);
+  margin: 6px 0 20px;
+}
+
+.setu-proofs {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  border-top: 2px solid var(--ink);
+}
+
+.setu-proofs li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.setu-proofs li > span:first-child {
+  text-transform: capitalize;
+  font-weight: 560;
+}
+
+.setu-marks {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.setu-marks b {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.setu-marks .m-done {
+  background: var(--pass-wash);
+  color: var(--pass);
+}
+
+.setu-marks .m-not_done {
+  background: var(--fail-wash);
+  color: var(--fail);
+}
+
+.setu-marks .m-cant_tell {
+  background: var(--unsure-wash);
+  color: var(--unsure);
+}
+
+.setu-signin {
+  padding: 14px 16px;
+  background: var(--blue-wash);
+  border-radius: 6px;
+}
+
+.setu-referral .form {
+  margin-top: 24px;
+}
+
+.masthead-go {
+  margin-left: auto;
+  font-weight: 620;
+  color: var(--blue);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setu-go span {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .setu-proofs li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .setu-proofs li > .muted {
+    display: none;
+  }
+}
