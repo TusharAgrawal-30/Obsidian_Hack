@@ -178,10 +178,6 @@ hunarpass/
 │   └── workflows/
 ├── api/   # API handlers
 │   └── index.js
-├── demo-clips/
-│   ├── test-pattern-other.mp4
-│   ├── test-pattern-reencoded.mp4
-│   └── test-pattern.mp4
 ├── rubrics/   # scoring rubrics
 │   ├── brick-course.json
 │   ├── pipe-joint.json
