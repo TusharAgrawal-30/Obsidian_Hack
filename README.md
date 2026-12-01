@@ -226,23 +226,20 @@ refine the suggestion; set `WHACK_LLM=0` to stop that.
 - There is no linter. Type checking rejects unused code.
 
 <!-- whack:start:stack -->
-
 ## Tech stack
 
-| Layer                   | Technologies                    |
-| ----------------------- | ------------------------------- |
-| Languages               | TypeScript and JavaScript       |
-| Frontend                | React                           |
-| Backend                 | Express                         |
-| Data                    | Supabase                        |
-| AI services             | ElevenLabs                      |
-| Tooling                 | Vite, Zod, TypeScript, QR codes |
-| Infrastructure & deploy | GitHub Actions, Vercel          |
-
+| Layer | Technologies |
+| --- | --- |
+| Languages | TypeScript and JavaScript |
+| Frontend | React |
+| Backend | Express |
+| Data | Supabase |
+| AI services | ElevenLabs, Google Gemini API |
+| Tooling | Vite, Zod, TypeScript, QR codes |
+| Infrastructure & deploy | GitHub Actions, Vercel |
 <!-- whack:end:stack -->
 
 <!-- whack:start:structure -->
-
 ## Project structure
 
 ```text
@@ -251,6 +248,15 @@ hunarpass/
 │   └── workflows/
 ├── api/   # API handlers
 │   └── index.js
+├── docs/   # documentation
+│   └── HUNAR.md
+├── hunargo/
+│   ├── .gitignore
+│   ├── catalog/
+│   ├── docs/
+│   ├── package.json
+│   ├── README.md
+│   └── … 4 more
 ├── rubrics/   # scoring rubrics
 │   ├── brick-course.json
 │   ├── pipe-joint.json
@@ -258,16 +264,17 @@ hunarpass/
 ├── scripts/   # helper scripts
 │   ├── add-member.ts
 │   ├── copy-models.ts
-│   ├── make-voice.ts
-│   ├── smoke.ts
-│   └── tamper.ts
+│   ├── hunar-config.ts
+│   ├── hunar-seed.ts
+│   ├── hunar.ts
+│   └── … 3 more
 ├── server/   # backend server code
 │   ├── api.test.ts
 │   ├── app.ts
 │   ├── backend.ts
 │   ├── config.test.ts
 │   ├── config.ts
-│   └── … 13 more
+│   └── … 14 more
 ├── supabase/
 │   └── schema.sql
 ├── web/   # web frontend
@@ -279,7 +286,6 @@ hunarpass/
 ├── package.json   # dependencies and scripts
 └── tsconfig.json
 ```
-
 <!-- whack:end:structure -->
 
 ..
