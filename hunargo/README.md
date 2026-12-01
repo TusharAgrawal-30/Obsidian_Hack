@@ -50,7 +50,7 @@ npm start
 
 Open http://localhost:8790. The port is **8790**, not 8787, so it can run next to HunarPass.
 
-To connect the real HunarPass, set `HUNARPASS_URL=http://localhost:8787` (the included `.env` already does). Real cards are then checked against that server's signing key. The seeded cards keep their local demo issuer either way, so the demo data still works.
+To connect the real HunarPass, set `HUNARPASS_URL=http://localhost:8787` in `.env`. Real cards are then checked against that server's signing key. Seeded alone, the cards come from a local demo issuer. From the repo root, `npm run hunar:setup` and `npm run hunar` run both apps together with real HunarPass cards: see [../docs/HUNAR.md](../docs/HUNAR.md).
 
 To turn on the AI (photo diagnosis and X-ray marks), put a free Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) in `.env` as `GEMINI_API_KEY=...`. `GEMINI_MODEL` defaults to `gemini-2.5-flash`. Without a key, customers pick the problem from the catalog, X-ray photos are kept unmarked, and everything else works the same.
 

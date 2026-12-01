@@ -20,7 +20,7 @@ import { guaranteeOpen, receiptValid, signReceipt, witness, type ReceiptPayload 
 import { monthsBack, PERIODS, REPORT_TTL_MS, summarise, type KamaiPayload } from './domain/kamai.ts';
 import { cardIdFrom, pulse, referral, REFERRAL_TTL_MS, sameWorker, xrayMissing, xrayRecord, type FieldProof } from './domain/setu.ts';
 import { gateFor, rubricFor, rubrics, setu, type SetuRubric } from './setu.ts';
-import { cardLink, checkCard, HUNARPASS_URL, ISSUER } from './passcard.ts';
+import { cardLink, checkCard, HUNARPASS_PUBLIC_URL, HUNARPASS_URL, ISSUER } from './passcard.ts';
 import { premark } from './xray-ai.ts';
 import type { LinkedCard, ReferralPayload } from './store.ts';
 
@@ -449,7 +449,7 @@ export function apiRoutes(): Router {
       catalog,
       diagnosis: diagnoseConfigured(),
       periods: PERIODS,
-      setu: { issuer: ISSUER, demoIssuer: !HUNARPASS_URL, rubrics: setu.rubrics },
+      setu: { issuer: ISSUER, demoIssuer: !HUNARPASS_URL, rubrics: setu.rubrics, hunarpassUrl: HUNARPASS_PUBLIC_URL },
     });
   });
 
@@ -1304,7 +1304,7 @@ export function apiRoutes(): Router {
       const f = await store.get('referrals', String(req.params.id));
       if (!f) throw notFound();
       const ok = signatureValid(f.payload as unknown as Parameters<typeof signatureValid>[0], f.signature, publicKey);
-      res.json({ payload: f.payload, status: ok ? 'valid' : 'invalid_signature', expired: Date.parse(f.payload.expiresAt) < Date.now(), keyFingerprint });
+      res.json({ payload: f.payload, signature: f.signature, status: ok ? 'valid' : 'invalid_signature', expired: Date.parse(f.payload.expiresAt) < Date.now(), keyFingerprint });
     }),
   );
 
@@ -1332,7 +1332,31 @@ export function apiRoutes(): Router {
       const receipts = fresh ? await store.find('receipts', 'workerId', fresh.id) : [];
       const proofs = fresh && linked ? (proofsByWorker(receipts).get(fresh.id)?.get(linked.rubricId) ?? []) : [];
       const p = linked ? pulse({ issuedAt: linked.issuedAt, revoked: linked.revoked !== null }, proofs, now) : null;
+      // The same field life, signed by HunarGo, so HunarPass can show it on its own card page and check it there.
+      // A JSON round trip first: the bytes signed must be exactly the bytes HunarPass receives.
+      const fieldPayload =
+        linked && p
+          ? JSON.parse(
+              JSON.stringify({
+                v: 1,
+                kind: 'hunargo_field',
+                credentialId: id,
+                status: p.status,
+                proofs: p.proofs,
+                held: p.held,
+                cameBack: p.cameBack,
+                pending: p.pending,
+                stepsDone: p.stepsDone,
+                stepsShown: p.stepsShown,
+                poorStreak: p.poorStreak,
+                lastProvenAt: new Date(p.lastProvenAt).toISOString(),
+                reports: p.reports,
+                checkedAt: new Date(now).toISOString(),
+              }),
+            )
+          : null;
       res.json({
+        field: fieldPayload && { payload: fieldPayload, signature: signPayload(fieldPayload, privateKey), keyFingerprint },
         card: check.ok ? check.card : null,
         cardStatus: check.ok ? (check.revoked ? 'revoked' : 'valid') : check.error,
         issuer,

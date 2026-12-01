@@ -82,6 +82,6 @@ Set `HUNARPASS_URL=http://localhost:8787` (or the deployed address) before `npm 
 ## Known limits
 
 - The name match uses the first name only. A real version would match the phone number HunarPass verified at the test.
-- The demo issuer stands in for HunarPass. HunarPass doesn't yet accept job reports from HunarGo, so `/p/:id` shows the reports that would be sent.
+- Alone, a demo issuer stands in for HunarPass. Run from the repo root (`npm run hunar`), the seeded cards are real HunarPass cards, and HunarPass reads each card's signed field record and checks referrals itself. See [../../docs/HUNAR.md](../../docs/HUNAR.md).
 - The X-ray AI is advice. Without `GEMINI_API_KEY`, photos are stored unmarked (`cant_tell`, "not AI-checked"), and a step can't count as `not_done`.
 - The seeded X-ray receipts have hashes but no photo files, so their pages show "Photo kept by HunarGo".
