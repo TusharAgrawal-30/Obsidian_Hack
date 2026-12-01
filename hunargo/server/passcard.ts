@@ -11,6 +11,8 @@ import { DATA_DIR, store } from './store.ts';
 
 export const HUNARPASS_URL = process.env.HUNARPASS_URL?.replace(/\/+$/, '') || null;
 export const ISSUER = HUNARPASS_URL ?? 'demo';
+// The address people open in a browser. Differs from HUNARPASS_URL when both apps run behind tunnels.
+export const HUNARPASS_PUBLIC_URL = process.env.HUNARPASS_PUBLIC_URL?.replace(/\/+$/, '') || HUNARPASS_URL;
 
 // The fields of a HunarPass card (CredentialPayload v2) that HunarGo reads. The rest is kept as signed.
 export type PassCard = {
@@ -110,4 +112,5 @@ export async function checkCard(id: string, issuer: string = ISSUER): Promise<Ca
 }
 
 // Where a person can see the card itself.
-export const cardLink = (id: string, issuer: string = ISSUER) => (issuer !== 'demo' ? `${issuer}/c/${id}` : null);
+export const cardLink = (id: string, issuer: string = ISSUER) =>
+  issuer === 'demo' ? null : `${issuer === HUNARPASS_URL ? HUNARPASS_PUBLIC_URL : issuer}/c/${id}`;

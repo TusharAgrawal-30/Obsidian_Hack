@@ -54,7 +54,7 @@ export type Setup = {
   catalog: { trades: Trade[]; issues: Issue[] };
   diagnosis: boolean;
   periods: number[];
-  setu: { issuer: string; demoIssuer: boolean; rubrics: SetuRubric[] };
+  setu: { issuer: string; demoIssuer: boolean; rubrics: SetuRubric[]; hunarpassUrl: string | null };
 };
 
 export type Mark = 'done' | 'not_done' | 'cant_tell';

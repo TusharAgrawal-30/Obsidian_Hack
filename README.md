@@ -6,6 +6,22 @@ scanning a QR code.
 
 The card says what a witness saw on one day. It is not a licence.
 
+## With HunarGo
+
+`hunargo/` is HunarGo, a repair app where workers carry their HunarPass cards. Each app checks the other's
+signatures: HunarGo verifies cards, and HunarPass shows every card's jobs since the test and accepts referrals
+from workers who earned a test with field work. To run both together:
+
+```powershell
+npm run hunar:setup
+```
+
+```powershell
+npm run hunar
+```
+
+See [docs/HUNAR.md](docs/HUNAR.md) for what flows between them and a six-minute demo.
+
 ## What happens in a test
 
 1. A signed-in assessor opens a session and records which photo ID they checked.

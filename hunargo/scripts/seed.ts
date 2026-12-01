@@ -14,7 +14,13 @@ import { signPayload } from '../server/domain/credential.ts';
 import type { Mark, XrayRecord } from '../server/domain/setu.ts';
 import { demoIssuerKey, type PassCard } from '../server/passcard.ts';
 import { rubricFor, rubrics } from '../server/setu.ts';
-import { createHash } from 'node:crypto';
+import { createHash, createPrivateKey } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// In the combined project the seeded cards are real HunarPass cards: signed with HunarPass's own key and
+// copied into its store by ../scripts/hunar-seed.ts. Alone, HunarGo's demo issuer signs them.
+const CARD_ISSUER = process.env.SETU_CARD_ISSUER?.replace(/\/+$/, '') || 'demo';
+const cardKey = () => (process.env.SETU_CARD_KEY ? createPrivateKey(readFileSync(process.env.SETU_CARD_KEY, 'utf8')) : demoIssuerKey());
 
 // Kothrud, Pune. Change CENTER to rehearse somewhere else.
 export const CENTER: Point = { lat: 18.5074, lng: 73.8077 };
@@ -117,12 +123,12 @@ function demoCard(cardId: string, worker: string, rubricId: string, issuedAt: nu
     challenge: null,
     face: 'witness_confirmed',
     idSeen: 'aadhaar',
-    witness: { name: 'Kavita Rao', role: 'assessor, ITI Aundh' },
+    witness: { name: 'Kavita Rao', role: 'Assessor, ITI Aundh' },
     videoSha256: createHash('sha256').update(cardId).digest('hex'),
     rubricId,
     issuedAt: new Date(issuedAt).toISOString(),
   };
-  const signature = signPayload(payload as unknown as Parameters<typeof signPayload>[0], demoIssuerKey());
+  const signature = signPayload(payload as unknown as Parameters<typeof signPayload>[0], cardKey());
   return { id: cardId, payload, signature, revoked: null, createdAt: issuedAt };
 }
 
@@ -176,7 +182,7 @@ export function seedDb(now = Date.now()): SeedDb {
           task: r.task,
           cardName: card.payload.worker,
           issuedAt,
-          issuer: 'demo',
+          issuer: CARD_ISSUER,
           keyFingerprint: '',
           linkedAt: issuedAt + 3 * DAY,
           checkedAt: now,
