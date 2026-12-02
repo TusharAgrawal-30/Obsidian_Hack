@@ -262,7 +262,8 @@ hunarpass/
 ├── api/   # API handlers
 │   └── index.js
 ├── docs/   # documentation
-│   └── HUNAR.md
+│   ├── HUNAR.md
+│   └── MASTER_PLAN.md
 ├── hunargo/
 │   ├── .gitignore
 │   ├── catalog/
