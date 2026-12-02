@@ -1,0 +1,262 @@
+/*
+ * Hunar design system, HunarGo layer. Loaded after styles.css, so these rules win.
+ * The token block (--h-*) is identical in HunarPass (web/src/theme.css): change both together.
+ *
+ *   Paper    cold mineral grey, never cream
+ *   Ink      deep navy
+ *   Accent   verdigris, the green of a verified tick. The only accent.
+ *   Red/amber are states only: changed after signing, fading card.
+ *   Shapes   pill buttons, 16px surfaces, 12px inputs. Nothing else.
+ *   Motion   transform and opacity only, 120-320ms, one easing, off under prefers-reduced-motion.
+ */
+:root {
+  --h-paper: #edf0f2;
+  --h-surface: #fafbfc;
+  --h-ink: #0e1a2b;
+  --h-ink-2: #364454;
+  --h-muted: #506070;
+  --h-line: #d2d9df;
+  --h-line-strong: #b7c1ca;
+  --h-accent: #0a7a5f;
+  --h-accent-ink: #064b3a;
+  --h-accent-soft: #d6eee6;
+  --h-warn: #8a5600;
+  --h-warn-soft: #fbefd4;
+  --h-bad: #b3261e;
+  --h-bad-soft: #fbe4e1;
+  --h-r-surface: 16px;
+  --h-r-input: 12px;
+  --h-shadow: 0 1px 0 rgb(14 26 43 / 0.04), 0 12px 28px -18px rgb(14 40 70 / 0.34);
+  --h-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --h-font: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+
+  /* Map the older HunarGo tokens onto the system. */
+  --paper: var(--h-paper);
+  --card: var(--h-surface);
+  --ink: var(--h-ink);
+  --ink-2: var(--h-ink-2);
+  --muted: var(--h-muted);
+  --line: var(--h-line);
+  --saffron: #e9a80f;
+  --saffron-deep: var(--h-warn);
+  --green: var(--h-accent);
+  --green-soft: var(--h-accent-soft);
+  --red: var(--h-bad);
+  --red-soft: var(--h-bad-soft);
+  --blue: var(--h-accent-ink);
+  --radius: var(--h-r-surface);
+  --shadow: var(--h-shadow);
+  font-family: var(--h-font);
+  font-optical-sizing: auto;
+  background: var(--h-paper);
+}
+
+body {
+  background: var(--h-paper);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-stretch: 108%;
+  letter-spacing: -0.015em;
+}
+
+/* ---------- header ---------- */
+.top {
+  background: color-mix(in srgb, var(--h-paper) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--h-line);
+}
+.brand {
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+.lang-buttons {
+  border-color: var(--h-line-strong);
+  background: var(--h-surface);
+}
+
+/* ---------- surfaces ---------- */
+.sheet,
+.card {
+  background: var(--h-surface);
+  border: 1px solid var(--h-line);
+  border-radius: var(--h-r-surface);
+  box-shadow: var(--h-shadow);
+}
+.card.ink {
+  background: var(--h-ink);
+  border-color: var(--h-ink);
+  box-shadow: 0 18px 40px -22px rgb(14 26 43 / 0.7);
+}
+.card.ink .muted {
+  color: #b6c2cf;
+}
+.card.alert {
+  border: 2px solid var(--h-accent);
+  background: var(--h-accent-soft);
+  animation-name: h-ping;
+}
+@keyframes h-ping {
+  from {
+    box-shadow: 0 0 0 0 rgb(10 122 95 / 0.4);
+  }
+  to {
+    box-shadow: 0 0 0 12px rgb(10 122 95 / 0);
+  }
+}
+
+/* ---------- buttons ---------- */
+button,
+.button {
+  border-radius: 999px;
+  transition:
+    transform 140ms var(--h-ease),
+    background-color 200ms var(--h-ease),
+    box-shadow 200ms var(--h-ease),
+    border-color 200ms var(--h-ease);
+}
+.primary {
+  background: var(--h-ink);
+}
+.go {
+  background: var(--h-accent);
+}
+.secondary {
+  border-color: var(--h-ink);
+}
+.seg button,
+.big-choice {
+  border-radius: var(--h-r-input);
+}
+.big-choice {
+  border-radius: var(--h-r-surface);
+}
+@media (hover: hover) {
+  .primary:not(:disabled):hover {
+    background: #1b2c45;
+    box-shadow: 0 10px 22px -12px rgb(14 26 43 / 0.7);
+  }
+  .go:not(:disabled):hover {
+    background: var(--h-accent-ink);
+    box-shadow: 0 10px 22px -12px rgb(10 122 95 / 0.8);
+  }
+  .secondary:not(:disabled):hover,
+  .ghost:not(:disabled):hover {
+    background: var(--h-surface);
+    border-color: var(--h-ink);
+  }
+  .chip:hover,
+  .seg button:hover {
+    border-color: var(--h-ink);
+  }
+}
+button:active:not(:disabled),
+.button:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* ---------- forms ---------- */
+input,
+textarea,
+select {
+  border-radius: var(--h-r-input);
+  border-color: var(--h-line-strong);
+  background: var(--h-surface);
+  transition:
+    border-color 160ms var(--h-ease),
+    box-shadow 160ms var(--h-ease);
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--h-accent);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(10 122 95 / 0.18);
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--h-accent);
+  outline-offset: 3px;
+}
+.chip,
+.seg button {
+  background: var(--h-surface);
+  border-color: var(--h-line-strong);
+}
+.chip[aria-pressed='true'],
+.seg button[aria-pressed='true'] {
+  background: var(--h-ink);
+  border-color: var(--h-ink);
+}
+.error {
+  border-radius: var(--h-r-input);
+}
+
+/* ---------- loading: a skeleton in the shape of a card, not a spinner ---------- */
+.loading {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  margin: 12px 0;
+  border-radius: var(--h-r-surface);
+  background: var(--h-line);
+  color: transparent;
+  user-select: none;
+}
+.loading::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: h-shimmer 1.3s var(--h-ease) infinite;
+}
+@keyframes h-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* ---------- motion ---------- */
+/* A page settles in once when the route changes. main is re-created per route. */
+main {
+  animation: h-enter 320ms var(--h-ease) both;
+}
+@keyframes h-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Route changes cross-fade where the browser supports view transitions. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--h-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main,
+  .loading::after,
+  .card.alert {
+    animation: none !important;
+  }
+  button,
+  .button {
+    transition: none;
+  }
+  button:active:not(:disabled),
+  .button:active {
+    transform: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

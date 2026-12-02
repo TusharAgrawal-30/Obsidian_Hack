@@ -333,6 +333,7 @@ export function Landing() {
           <Btn to="/start" kind="primary">{c.nav.open}</Btn>
         </nav>
 
+        <main>
         <header className="lp-hero">
           <div className="lp-wrap lp-hero-grid">
             <div className="lp-hero-copy">
@@ -544,6 +545,8 @@ export function Landing() {
             </div>
           </div>
         </section>
+
+        </main>
 
         <footer className="lp-foot">
           <div className="lp-wrap lp-foot-in">

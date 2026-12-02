@@ -42,7 +42,7 @@ export type Snapshot = {
 const MINUTE = 60_000;
 const KEEP_MS = 60 * MINUTE;
 const MAX_HITS = 100_000;
-export const NOT_COUNTED = new Set(['/api/metrics', '/api/monitor']);
+export const NOT_COUNTED = new Set(['/api/metrics', '/api/monitor', '/api/hub']);
 
 // '/api/jobs/j_8f2k1/xray/strip' -> '/api/jobs/:id/xray/strip'. Both apps' ids are a short prefix and random
 // characters (j_KxPq-RtYzAbC), which may hold no digit; phone numbers carry digits; tokens are long.

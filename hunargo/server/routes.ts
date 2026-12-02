@@ -1,6 +1,6 @@
 import express, { Router, type NextFunction, type Request, type Response } from 'express';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import QRCode from 'qrcode';
@@ -428,7 +428,7 @@ function xrayOfReceipt(rec: StoredReceipt) {
     taskHi: rubric?.taskHi ?? x.rubricId,
     steps: x.steps.map((s) => {
       const step = rubric?.steps.find((r) => r.id === s.id);
-      return { id: s.id, en: step?.en ?? s.id, hi: step?.hi ?? s.id, rubric: step?.rubric ?? '', mark: s.mark, by: s.by, sha256: s.sha256, photo: `/api/jobs/${rec.jobId}/xray/${s.id}` };
+      return { id: s.id, en: step?.en ?? s.id, hi: step?.hi ?? s.id, rubric: step?.rubric ?? '', mark: s.mark, by: s.by, sha256: s.sha256, photo: existsSync(photoFile(rec.jobId, `xray-${s.id}`)) ? `/api/jobs/${rec.jobId}/xray/${s.id}` : '' };
     }),
   };
 }
@@ -456,6 +456,35 @@ export function apiRoutes(): Router {
   r.get('/keys', (_req, res) => {
     res.json({ publicKeyPem, fingerprint: keyFingerprint });
   });
+
+  // The landing dashboard: counts only, no names, phone numbers or ids. Everything is read from the records.
+  r.get(
+    '/hub',
+    wrap(async (_req, res) => {
+      const now = Date.now();
+      const [workers, receipts] = await Promise.all([store.list('workers'), store.list('receipts')]);
+      const proofs = proofsByWorker(receipts);
+      const cards: Record<string, number> = {};
+      for (const w of workers) {
+        for (const c of w.cards ?? []) {
+          const s = passView(c, proofs.get(w.id)?.get(c.rubricId) ?? [], now).status;
+          cards[s] = (cards[s] ?? 0) + 1;
+        }
+      }
+      const rated = receipts.filter((x) => x.payload.stars !== null);
+      res.set('Cache-Control', 'no-store').json({
+        workers: workers.length,
+        workersOnline: workers.filter((w) => w.online).length,
+        workersTested: workers.filter((w) => w.verified !== null).length,
+        receipts: receipts.length,
+        onSite: receipts.filter((x) => x.payload.witness === 'on_site').length,
+        rupees: receipts.reduce((t, x) => t + x.payload.amount, 0),
+        rating: rated.length ? rated.reduce((t, x) => t + (x.payload.stars ?? 0), 0) / rated.length : null,
+        cards,
+        latestReceiptId: receipts.length ? receipts.reduce((a, b) => (b.createdAt > a.createdAt ? b : a)).id : null,
+      });
+    }),
+  );
 
   r.get(
     '/me',

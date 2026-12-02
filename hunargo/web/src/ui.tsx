@@ -22,7 +22,7 @@ export function Link({ to, children, className }: { to: string; children: ReactN
 
 export function Stars({ value, onChange, size = 'big' }: { value: number; onChange?: (n: number) => void; size?: 'big' | 'small' }) {
   return (
-    <div className={`stars ${size}`} role={onChange ? 'radiogroup' : undefined} aria-label={`${value} / 5`}>
+    <div className={`stars ${size}`} role={onChange ? 'radiogroup' : 'img'} aria-label={`${value} / 5`}>
       {[1, 2, 3, 4, 5].map((n) =>
         onChange ? (
           <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${n}`} className={n <= value ? 'on' : ''} onClick={() => onChange(n)}>

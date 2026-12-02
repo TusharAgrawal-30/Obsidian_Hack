@@ -5,3 +5,9 @@ node_modules
 web/dist
 .vercel
 web/public/models
+dist
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+graphify-out

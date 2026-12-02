@@ -4,10 +4,10 @@ import { useLoad, useSetup } from '../hooks.ts';
 import type { Lang } from '../i18n.ts';
 import type { Copy } from './copy.ts';
 
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
 // The same canonical form the server signs: sorted keys, no whitespace.
-function canonical(value: Json): string {
+export function canonical(value: Json): string {
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   if (value !== null && typeof value === 'object') {
     return `{${Object.keys(value)
@@ -18,7 +18,7 @@ function canonical(value: Json): string {
   return JSON.stringify(value);
 }
 
-const bytesOf = (b64: string): Uint8Array<ArrayBuffer> => {
+export const bytesOf = (b64: string): Uint8Array<ArrayBuffer> => {
   const clean = b64.replace(/-/g, '+').replace(/_/g, '/');
   const bin = atob(clean + '='.repeat((4 - (clean.length % 4)) % 4));
   const out = new Uint8Array(new ArrayBuffer(bin.length));

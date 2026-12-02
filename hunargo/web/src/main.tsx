@@ -1,12 +1,15 @@
 import '@fontsource-variable/anek-devanagari';
 import './styles.css';
+import './theme.css';
 import { StrictMode, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { LangContext, storedLang, type Lang } from './i18n.ts';
 import { LangSwitch } from './LangSwitch.tsx';
 import { Link } from './ui.tsx';
 import { Home } from './pages/Home.tsx';
 import { Landing } from './pages/Landing.tsx';
+import { Hub } from './pages/Hub.tsx';
 import { Worker } from './pages/Worker.tsx';
 import { Book } from './pages/Book.tsx';
 import { Track } from './pages/Track.tsx';
@@ -23,6 +26,8 @@ function route(path: string) {
   const [, first, id] = path.split('/');
   switch (first) {
     case '':
+      return <Hub />;
+    case 'story':
       return <Landing />;
     case 'start':
       return <Home />;
@@ -57,7 +62,17 @@ function App() {
   const [path, setPath] = useState(location.pathname);
   const [lang, setLangState] = useState<Lang>(storedLang());
   useEffect(() => {
-    const on = () => setPath(location.pathname);
+    // Cross-fade between pages where the browser can. The update is flushed inside the transition so the
+    // browser captures the old and new page.
+    const on = () => {
+      const next = location.pathname;
+      const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (motion && 'startViewTransition' in document) {
+        (document as Document & { startViewTransition: (cb: () => void) => unknown }).startViewTransition(() => flushSync(() => setPath(next)));
+      } else {
+        setPath(next);
+      }
+    };
     addEventListener('popstate', on);
     return () => removeEventListener('popstate', on);
   }, []);
@@ -69,11 +84,11 @@ function App() {
     setLangState(l);
   };
   const wide = path === '/ops' || path === '/monitor';
-  // The landing page brings its own navigation and theme.
-  if (path === '/') {
+  // The hub and the story page bring their own navigation and theme.
+  if (path === '/' || path === '/story') {
     return (
       <LangContext.Provider value={{ lang, setLang }}>
-        <Landing />
+        {path === '/' ? <Hub /> : <Landing />}
       </LangContext.Provider>
     );
   }

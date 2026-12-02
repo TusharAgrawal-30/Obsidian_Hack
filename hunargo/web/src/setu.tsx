@@ -76,7 +76,7 @@ export function XrayShots({ title, task, steps }: { title: string; task: { en: s
 function XrayImg({ src }: { src: string }) {
   const { t } = useT();
   const [gone, setGone] = useState(false);
-  if (gone) return <div className="xray-ph">🔒 {t('photo_missing')}</div>;
+  if (gone || !src) return <div className="xray-ph">🔒 {t('photo_missing')}</div>;
   return <img src={src} alt="" loading="lazy" onError={() => setGone(true)} />;
 }
 
