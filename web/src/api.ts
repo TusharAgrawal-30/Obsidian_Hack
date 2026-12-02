@@ -51,6 +51,15 @@ export type AssessmentRow = {
 export type CardState = 'valid' | 'revoked' | 'invalid_signature' | 'deleted';
 export type RequestStatus = 'open' | 'in_progress' | 'done' | 'cancelled';
 
+export type Rating = 'good' | 'poor';
+export type Feedback = {
+  good: number;
+  poor: number;
+  flagged: boolean;
+  reports: { job: string; rating: Rating; reason: string; at: number }[];
+  review: { note: string; at: number } | null;
+};
+
 export type RequestRow = {
   id: string;
   workerName: string;
@@ -62,6 +71,7 @@ export type RequestRow = {
   createdAt: number;
   credentialId: string | null;
   card: CardState | null;
+  feedback: Feedback | null;
 };
 
 type UploadTarget = { url: string; method: 'PUT'; headers: Record<string, string> };
@@ -112,6 +122,7 @@ export type Assessment = {
 
 export type SignedCard = {
   status: 'valid' | 'revoked' | 'invalid_signature';
+  jobs: { good: number; poor: number; underReview: boolean };
   hi: Hindi | null;
   revoked: { at: number; reason: string } | null;
   issuerOrgId: string;
@@ -219,6 +230,9 @@ export const api = {
   createRequest: (body: { workerName: string; phone: string; rubricId: string; note: string }) =>
     call<{ id: string }>('/requests', json(body)),
   cancelRequest: (id: string) => call<{ ok: true }>(`/requests/${id}/cancel`, json({})),
+  reportJob: (requestId: string, body: { job: string; rating: Rating; reason: string }) =>
+    call<{ flagged: boolean }>(`/requests/${requestId}/feedback`, json(body)),
+  keepCard: (id: string, note: string) => call<{ ok: true }>(`/credentials/${id}/feedback/keep`, json({ note })),
   keys: () => call<{ algorithm: string; fingerprint: string; publicKeyPem: string }>('/keys'),
 };
 

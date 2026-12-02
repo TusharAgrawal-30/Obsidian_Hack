@@ -3,6 +3,7 @@ import { api, clock, errorCode, type Card, type SignedCard } from '../api.ts';
 import { identityStatement, videoStatement } from '../card-text.ts';
 import { useText, type Lang, type TextKey } from '../i18n.ts';
 import { LangSwitch } from '../LangSwitch.tsx';
+import { hangCard, useGSAP } from '../motion.ts';
 import { go } from '../nav.ts';
 import { Problem } from '../Problem.tsx';
 
@@ -68,6 +69,16 @@ export function CardPage({ credentialId }: { credentialId: string }) {
   const [problem, setProblem] = useState<'missing' | 'unreachable' | null>(null);
   const [issuer, setIssuer] = useState(false);
   const player = useRef<HTMLVideoElement>(null);
+  const page = useRef<HTMLElement>(null);
+  const loaded = Boolean(data && data.status !== 'deleted');
+
+  useGSAP(
+    () => {
+      const find = (selector: string) => page.current?.querySelector(selector) ?? null;
+      if (loaded) hangCard(find('.verdict'), find('.tag-card'), find('.stamp'));
+    },
+    { dependencies: [loaded], scope: page },
+  );
 
   // "No such card" is a statement about the card, so it is shown only when the server says exactly that.
   function reload() {
@@ -121,13 +132,33 @@ export function CardPage({ credentialId }: { credentialId: string }) {
   }
 
   return (
-    <section className="card-page">
+    <section className="card-page" ref={page}>
       {languages}
-      <div className={`verdict ${status === 'invalid_signature' ? 'invalid' : status}`}>
+      <div role="status" className={`verdict ${status === 'invalid_signature' ? 'invalid' : status}`}>
         <p className="verdict-title">{t(VERDICT[status].title)}</p>
         <p>{t(VERDICT[status].text)}</p>
         {status === 'revoked' && data.revoked && <p>{t('withdrawn_on', { date: longDate(data.revoked.at, lang), reason: data.revoked.reason })}</p>}
       </div>
+
+      {valid && data.jobs.good + data.jobs.poor > 0 && (
+        <section className={`trust${data.jobs.underReview ? ' under-review' : ''}`}>
+          <h2>{t('jobs_title')}</h2>
+          <p className="trust-counts">
+            <span className="good-text">
+              <strong>{data.jobs.good}</strong> {t('jobs_good')}
+            </span>
+            <span className="poor-text">
+              <strong>{data.jobs.poor}</strong> {t('jobs_poor')}
+            </span>
+          </p>
+          <div className="trust-bar" aria-hidden="true">
+            <span style={{ flexGrow: data.jobs.good }} className="good" />
+            <span style={{ flexGrow: data.jobs.poor }} className="poor" />
+          </div>
+          {data.jobs.underReview && <p className="flag-note">{t('jobs_under_review')}</p>}
+          <p className="muted">{t('jobs_source')}</p>
+        </section>
+      )}
 
       <article className={`tag-card${valid ? '' : status === 'revoked' ? ' withdrawn' : ' void'}`}>
         <div className="tag-top">

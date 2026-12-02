@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
+import { CHALLENGE, missingFromReview, type Missing } from '../missing.ts';
+import { attention, useGSAP } from '../motion.ts';
 import {
   api,
   clock,
@@ -132,9 +134,6 @@ const LOAD_PROBLEM: Record<string, 'sign_in' | 'missing' | 'deleted'> = { sign_i
 
 type CardPhoto = { stepId: string; at: number; canvas: HTMLCanvasElement; url: string; keep: boolean };
 
-// Not a valid step id, so it cannot clash with one.
-const CHALLENGE = ':challenge';
-
 function score(n: number | null): string {
   return n === null ? 'no face' : n.toFixed(2);
 }
@@ -187,6 +186,8 @@ export function ReviewPage({ assessmentId }: { assessmentId: string }) {
     renewed.current = Date.now();
     reload().catch(() => {});
   }
+
+  useGSAP(() => attention(document.querySelector('.step-marks li.active')), { dependencies: [active] });
 
   if (loadProblem === 'sign_in') {
     return <Problem message="Video submitted. The assessor signs in on their own device to review it." action="Sign in" onAction={() => go('/')} />;
@@ -304,6 +305,21 @@ export function ReviewPage({ assessmentId }: { assessmentId: string }) {
     } finally {
       setStatus(null);
     }
+  }
+
+  const missing: Missing[] =
+    locked || !a.canSign
+      ? []
+      : missingFromReview(a.rubric.steps, marks, shownAt === null ? undefined : challenge, {
+          compared: a.face !== null,
+          samePerson,
+          noteNeeded: a.face !== null && (samePerson === 'no' || samePerson === 'cant_tell' || a.face.result === 'no_match') && !faceNote.trim(),
+        });
+
+  function fix(item: Missing) {
+    setActive(item.id);
+    const target = item.id === null ? '.identity' : item.id === CHALLENGE ? '.challenge-step' : `[data-step="${item.id}"]`;
+    document.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   const stepAt = new Map(Object.entries(marks).flatMap(([id, m]) => (m.at == null ? [] : [[m.at, id]])));
@@ -440,7 +456,11 @@ export function ReviewPage({ assessmentId }: { assessmentId: string }) {
         <div>
           {a.video && <video ref={player} src={a.video} controls playsInline className="player" onError={renewLinks} />}
           <p className="hint">
-            {locked ? 'Click a frame to jump the video there.' : 'Select a step on the right, then click the frame that shows it.'}
+            {locked
+              ? 'Click a frame to jump the video there.'
+              : active
+                ? `Now click the frame that shows ${active === CHALLENGE ? 'the instruction being done' : `step ${a.rubric.steps.findIndex((s) => s.id === active) + 1}`}.`
+                : 'Select a step on the right, then click the frame that shows it.'}
           </p>
           <ol className="contact-sheet">
             {a.frames.map((src, i) => {
@@ -466,14 +486,19 @@ export function ReviewPage({ assessmentId }: { assessmentId: string }) {
             {a.rubric.steps.map((s, i) => {
               const m = marks[s.id];
               return (
-                <li key={s.id} className={active === s.id && !locked ? 'active' : ''} onClick={() => !locked && setActive(s.id)}>
-                  <div className="step-line">
+                <li
+                  key={s.id}
+                  data-step={s.id}
+                  className={`${active === s.id && !locked ? 'active' : ''}${!locked && s.physicalTest && m?.at == null ? ' untimed' : ''}`}
+                  onClick={() => !locked && setActive(s.id)}
+                >
+                  <button type="button" className="step-line" disabled={locked} aria-pressed={active === s.id}>
                     <span className="n">{i + 1}</span>
                     <span>
                       {s.label}
                       {s.critical && <span className="tag">must pass</span>}
                     </span>
-                  </div>
+                  </button>
                   <div className="step-controls">
                     <div className="segmented" role="group" aria-label={`Mark step ${i + 1}`}>
                       {MARKS.map(([value, label]) => (
@@ -498,12 +523,12 @@ export function ReviewPage({ assessmentId }: { assessmentId: string }) {
                 className={`challenge-step${active === CHALLENGE ? ' active' : ''}`}
                 onClick={() => setActive(CHALLENGE)}
               >
-                <div className="step-line">
+                <button type="button" className="step-line" aria-pressed={active === CHALLENGE}>
                   <span className="n">!</span>
                   <span>
                     At {clock(shownAt)} the app asked: "{a.live.challenge}". Did the worker do it?
                   </span>
-                </div>
+                </button>
                 <div className="step-controls">
                   <div className="segmented" role="group" aria-label="Mark the on-screen instruction">
                     {MARKS.map(([value, label]) => (
@@ -589,8 +614,40 @@ export function ReviewPage({ assessmentId }: { assessmentId: string }) {
               ) : (
                 <p>Only {a.witness?.name ?? 'the assessor who opened this session'} can sign this review.</p>
               )}
-              {status && <p className="status">{status}</p>}
-              {error && <p className="error">{error}</p>}
+              {a.canSign && (
+                <div className="todo" aria-live="polite">
+                  {missing.length === 0 ? (
+                    <p className="todo-done">Every answer is in. Check the card photos, then sign.</p>
+                  ) : (
+                    <>
+                      <p>
+                        <strong>
+                          {missing.length} {missing.length === 1 ? 'thing' : 'things'} left before you sign
+                        </strong>
+                      </p>
+                      <ul>
+                        {missing.map((item) => (
+                          <li key={`${item.id}-${item.text}`}>
+                            <button type="button" onClick={() => fix(item)}>
+                              {item.text}
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+              {status && (
+                <p className="status" role="status">
+                  {status}
+                </p>
+              )}
+              {error && (
+                <p className="error" role="alert">
+                  {error}
+                </p>
+              )}
               <button className="primary" disabled={busy || !a.canSign} onClick={sign}>
                 Sign the review
               </button>

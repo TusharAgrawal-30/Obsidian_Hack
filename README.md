@@ -62,6 +62,16 @@ back. No payment is taken.
 The worker's mobile number is optional, seen only by the agency, and removed
 once the card is issued.
 
+## Job reports
+
+After a card is issued, the employer who asked for the test can report each job the worker did for them as good or poor. A poor report needs a reason, and each job can be reported once. Three poor reports in a row flag the card: the signing agency sees it under "Cards to review" and either keeps it, with a note, or withdraws it. Nothing is withdrawn automatically.
+
+The public card shows only the counts, and says when the issuer is reviewing it. Reports are not part of the signed card, and deleting the worker's data removes them.
+
+## Spoken instructions
+
+The recording page reads the instructions aloud when the camera is turned on, and speaks the random instruction when it appears. Nothing plays while the worker says the code. The worker can mute the voice or hear a line again.
+
 ## Deleting data
 
 The private link opens a page where the worker can delete their data. This
@@ -157,9 +167,9 @@ npm test
 The tests include a full run of the server against a temporary folder with
 videos made by ffmpeg.
 
-`npm run voice` records any spoken step that is missing or whose text changed,
-using ElevenLabs. The clips are saved in `web/public/voice` and committed; a
-step whose text no longer matches its clip shows no play button.
+`npm run voice` records any spoken step or instruction that is missing or whose
+text changed, using ElevenLabs. The clips are saved in `web/public/voice` and
+committed; a step whose text no longer matches its clip shows no play button.
 
 `npm run tamper -- <card id>` edits a stored card without re-signing it, to show
 that the card page detects the change. Against the hosted database it needs
@@ -221,28 +231,28 @@ refine the suggestion; set `WHACK_LLM=0` to stop that.
 - The Hindi text has not yet been checked by a native-speaking assessor. The
   screens say so.
 - Two of the three tasks are drafts.
+- Job reports come only from the employer who asked for the test. They are that
+  employer's opinion and are not verified.
+- The phone or laptop speaker can be picked up in the recording.
 - Anyone who knows an assessor's email can lock that account for 15 minutes by
   guessing wrongly.
 - There is no linter. Type checking rejects unused code.
 
 <!-- whack:start:stack -->
-
 ## Tech stack
 
-| Layer                   | Technologies                    |
-| ----------------------- | ------------------------------- |
-| Languages               | TypeScript and JavaScript       |
-| Frontend                | React                           |
-| Backend                 | Express                         |
-| Data                    | Supabase                        |
-| AI services             | ElevenLabs                      |
-| Tooling                 | Vite, Zod, TypeScript, QR codes |
-| Infrastructure & deploy | GitHub Actions, Vercel          |
-
+| Layer | Technologies |
+| --- | --- |
+| Languages | TypeScript and JavaScript |
+| Frontend | React |
+| Backend | Express |
+| Data | Supabase |
+| AI services | ElevenLabs, Google Gemini API |
+| Tooling | Vite, Zod, TypeScript, QR codes |
+| Infrastructure & deploy | GitHub Actions, Vercel |
 <!-- whack:end:stack -->
 
 <!-- whack:start:structure -->
-
 ## Project structure
 
 ```text
@@ -251,6 +261,16 @@ hunarpass/
 │   └── workflows/
 ├── api/   # API handlers
 │   └── index.js
+├── docs/   # documentation
+│   ├── HUNAR.md
+│   └── MASTER_PLAN.md
+├── hunargo/
+│   ├── .gitignore
+│   ├── catalog/
+│   ├── docs/
+│   ├── package.json
+│   ├── README.md
+│   └── … 4 more
 ├── rubrics/   # scoring rubrics
 │   ├── brick-course.json
 │   ├── pipe-joint.json
@@ -258,16 +278,17 @@ hunarpass/
 ├── scripts/   # helper scripts
 │   ├── add-member.ts
 │   ├── copy-models.ts
-│   ├── make-voice.ts
-│   ├── smoke.ts
-│   └── tamper.ts
+│   ├── hunar-config.ts
+│   ├── hunar-seed.ts
+│   ├── hunar.ts
+│   └── … 3 more
 ├── server/   # backend server code
 │   ├── api.test.ts
 │   ├── app.ts
 │   ├── backend.ts
 │   ├── config.test.ts
 │   ├── config.ts
-│   └── … 13 more
+│   └── … 14 more
 ├── supabase/
 │   └── schema.sql
 ├── web/   # web frontend
@@ -279,7 +300,6 @@ hunarpass/
 ├── package.json   # dependencies and scripts
 └── tsconfig.json
 ```
-
 <!-- whack:end:structure -->
 
 ..

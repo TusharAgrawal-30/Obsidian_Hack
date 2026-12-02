@@ -4,7 +4,8 @@ import { useText, type TextKey } from '../i18n.ts';
 import { LangSwitch } from '../LangSwitch.tsx';
 import { go } from '../nav.ts';
 import { Problem } from '../Problem.tsx';
-import { clipPath, Listen, useClips } from '../voice.tsx';
+import { hush, Listen, clipPath, speak, useClips, useMute } from '../voice.tsx';
+import { attention, dealDigits, useGSAP } from '../motion.ts';
 
 const MIME_TYPES = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];
 // 640x480 at about 1 Mbps keeps a three-minute take near 23 MB, under the 50 MB upload limit.
@@ -62,6 +63,9 @@ async function sendPiece(sessionId: string, index: number, piece: Blob): Promise
     }
   }
 }
+
+const PROMPTS = ['step_1', 'step_2', 'step_3', 'step_4', 'step_5', 'step_6', 'step_7'] as const;
+const STAGES = ['stage_photo', 'stage_camera', 'stage_record', 'stage_submit'] as const;
 
 function PhotoStep({ session, onDone, t }: { session: Session; onDone: () => void; t: T }) {
   const [camera, setCamera] = useState<MediaStream | null>(null);
@@ -178,6 +182,22 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
   const sent = useRef<Promise<void>>(Promise.resolve());
   const nextPiece = useRef(0);
   const wakeLock = useRef<WakeLockSentinel | null>(null);
+  const [muted, toggleMute] = useMute();
+  const [reading, setReading] = useState<number | null>(null);
+  const page = useRef<HTMLElement>(null);
+
+  const readAll = () => speak(clips, lang, PROMPTS.map((key) => t(key)), setReading);
+  const challengeText = challenge ? (lang === 'hi' && challenge.hi ? challenge.hi : challenge.text) : null;
+
+  useEffect(() => hush, [lang]);
+
+  // The random instruction is spoken the moment it appears. Nothing else plays during a take, so the spoken code stays clear.
+  useEffect(() => {
+    if (challengeText && !muted) speak(clips, lang, [challengeText]);
+  }, [challengeText]);
+
+  useGSAP(() => dealDigits([...(page.current?.querySelectorAll('.digit') ?? [])]), { dependencies: [session?.code], scope: page });
+  useGSAP(() => attention(page.current?.querySelector('.challenge')), { dependencies: [challengeText], scope: page });
 
   function load() {
     setLoadProblem(null);
@@ -234,6 +254,7 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
           audio: true,
         }),
       );
+      if (!muted) readAll();
     } catch {
       setError(t('camera_mic_blocked'));
     }
@@ -262,6 +283,7 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
 
   async function start() {
     if (!camera) return;
+    hush();
     setStarting(true);
     setError(null);
     try {
@@ -387,9 +409,18 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
     ? t('code_valid_for', { time: clock(secondsLeft) })
     : t(session.state === 'used' ? 'code_used' : session.state === 'started' ? 'code_in_use' : 'code_expired');
 
+  const stage = !session.hasPhoto && open ? 0 : status || session.assessmentId ? 3 : recordingSince ? 2 : 1;
+
   return (
-    <section className="sheet record">
+    <section className="sheet record" ref={page}>
       <LangSwitch lang={lang} onChange={setLang} note={t('lang_note')} />
+      <ol className="stages">
+        {STAGES.map((key, i) => (
+          <li key={key} className={i < stage ? 'passed' : i === stage ? 'current' : ''} aria-current={i === stage ? 'step' : undefined}>
+            {t(key)}
+          </li>
+        ))}
+      </ol>
       <div className="record-head">
         <div>
           <h1>{session.workerName}</h1>
@@ -401,7 +432,13 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
         </div>
         <div className={`code-stamp${open || recordingSince ? '' : ' spent'}`}>
           <span className="code-label">{t('code')}</span>
-          <span className="code-digits">{session.code}</span>
+          <span className="code-digits" aria-label={session.code}>
+            {[...session.code].map((digit, i) => (
+              <span key={i} className="digit" aria-hidden="true">
+                {digit}
+              </span>
+            ))}
+          </span>
           <span className="code-expiry">{codeState}</span>
         </div>
       </div>
@@ -409,9 +446,19 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
       <div className="record-grid">
         <div>
           <h2>{t('before_record')}</h2>
+          <div className="button-row">
+            <button type="button" className="secondary" disabled={recordingSince !== null} onClick={readAll}>
+              {t('voice_read_all')}
+            </button>
+            <button type="button" className="secondary" aria-pressed={muted} onClick={toggleMute}>
+              {t(muted ? 'voice_off' : 'voice_on')}
+            </button>
+          </div>
           <ol className="instructions">
-            {(['step_1', 'step_2', 'step_3', 'step_4', 'step_5', 'step_6', 'step_7'] as const).map((key) => (
-              <li key={key}>{t(key)}</li>
+            {PROMPTS.map((key, i) => (
+              <li key={key} className={reading === i ? 'reading' : ''}>
+                {t(key)}
+              </li>
             ))}
           </ol>
           <p className="setup-note">{hindi ? rubric.hi.setup : rubric.setup}</p>
@@ -443,9 +490,12 @@ export function RecordPage({ sessionId }: { sessionId: string }) {
                 <span className="rec">{t('recording_for', { time: clock(Math.max(0, Math.round((now - recordingSince) / 1000))) })}</span>
               )}
               {recordingSince && challenge && (
-                <p className="challenge" role="alert">
-                  {t('now_do', { text: hindi && challenge.hi ? challenge.hi : challenge.text })}
-                </p>
+                <div className="challenge" role="alert">
+                  <p>{t('now_do', { text: challengeText! })}</p>
+                  <button type="button" className="listen" onClick={() => speak(clips, lang, [challengeText!])}>
+                    {t('voice_replay')}
+                  </button>
+                </div>
               )}
             </div>
             {actions(session)}

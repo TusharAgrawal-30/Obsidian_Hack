@@ -5,7 +5,7 @@ const SIDES = [
   { en: 'right', hand: 'दाएँ', ear: 'दायाँ', palm: 'दाईं' },
 ];
 // Enough variants that nobody can keep a clip ready for each one. Each comes in English and Hindi.
-const CHALLENGES: { en: string; hi: string }[] = SIDES.flatMap((side) => [
+export const CHALLENGES: { en: string; hi: string }[] = SIDES.flatMap((side) => [
   ...[1, 2, 3, 4, 5].map((n) => ({
     en: `Hold up ${n} ${n === 1 ? 'finger' : 'fingers'} on your ${side.en} hand`,
     hi: `${side.hand} हाथ की ${n} ${n === 1 ? 'उँगली' : 'उँगलियाँ'} उठाएँ`,
