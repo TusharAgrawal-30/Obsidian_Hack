@@ -24,6 +24,7 @@ import { issueBlockers, missingSteps, outcome, testsWithoutTime, timesOutOfRange
 import { cardStatus, displayName, maySign, signatureValid, signPayload, type CardStatus } from './domain/credential.ts';
 import { assessmentFiles, deleteKey, deleteKeyValid, facePaths, frameNames, scrubbed } from './domain/deletion.ts';
 import { FREE_CREDITS, mobileNumber, nextStatus } from './domain/request.ts';
+import { flagged, reportProblem, tally } from './domain/feedback.ts';
 import {
   cookieValue,
   hashPassword,
@@ -380,6 +381,17 @@ function translationOf(card: CredentialPayload): Rubric['hi'] | null {
   if (!rubric || rubric.task !== card.task) return null;
   const same = card.steps.every((s) => rubric.steps.find((r) => r.id === s.id)?.label === s.label);
   return same ? rubric.hi : null;
+}
+
+// What the employer who reported and the agency that signed may read, reasons included.
+function feedbackOf(c: StoredCredential) {
+  const reports = c.reports ?? [];
+  return {
+    ...tally(reports),
+    flagged: flagged(reports, c.reviewed?.seen),
+    reports: reports.map(({ job, rating, reason, at }) => ({ job, rating, reason, at })),
+    review: c.reviewed ? { note: c.reviewed.note, at: c.reviewed.at } : null,
+  };
 }
 
 function employerOnly(org: Organisation): Organisation & { agencyId: string } {
@@ -892,6 +904,8 @@ export function apiRoutes(): Router {
     }
     res.json({
       status,
+      // Counts only: what an employer wrote is never public.
+      jobs: { ...tally(c.reports ?? []), underReview: status === 'valid' && flagged(c.reports ?? [], c.reviewed?.seen) },
       card: c.payload,
       signature: c.signature,
       revoked: c.revoked && { at: c.revoked.at, reason: c.revoked.reason },
@@ -938,7 +952,14 @@ export function apiRoutes(): Router {
       await store.update('sessions', a.sessionId, (s) => ({ ...s, workerName: '' }));
       if (a.requestId) await store.update('requests', a.requestId, (q) => ({ ...q, workerName: '', phone: null, updatedAt: now }));
     }
-    await store.update('credentials', c.id, (stored) => ({ ...stored, payload: null, signature: null, deleted: { at: now } }));
+    await store.update('credentials', c.id, (stored) => ({
+      ...stored,
+      payload: null,
+      signature: null,
+      reports: [],
+      reviewed: null,
+      deleted: { at: now },
+    }));
     console.log(`Card ${c.id}: deleted by the worker`);
     res.json({ ok: true });
   });
@@ -1009,6 +1030,7 @@ export function apiRoutes(): Router {
           createdAt: q.createdAt,
           credentialId: q.credentialId,
           card: card ? stateOfCard(card) : null,
+          feedback: card ? feedbackOf(card) : null,
         };
       }),
     );
@@ -1024,6 +1046,46 @@ export function apiRoutes(): Router {
     });
     if (!next) throw notFound();
     await changeCredits(org.id, 1);
+    res.json({ ok: true });
+  });
+
+  const reportBody = z.object({
+    job: z.string().trim().min(2).max(80),
+    rating: z.enum(['good', 'poor']),
+    reason: z.string().trim().max(300).default(''),
+  });
+
+  r.post('/requests/:id/feedback', async (req, res) => {
+    const { member, org: signedOrg } = await mustSignIn(req);
+    const org = employerOnly(signedOrg);
+    const body = reportBody.parse(req.body);
+    const request = await store.get('requests', req.params.id);
+    if (!request || request.employerId !== org.id) throw notFound();
+    if (!request.credentialId) throw new HttpError(409, { error: 'no_card' });
+    const next = await store.update('credentials', request.credentialId, (c) => {
+      if (stateOfCard(c) !== 'valid') throw new HttpError(409, { error: 'card_not_valid' });
+      const reports = c.reports ?? [];
+      const problem = reportProblem(reports, body);
+      if (problem) throw new HttpError(409, { error: problem });
+      return { ...c, reports: [...reports, { ...body, at: Date.now(), by: member.id }] };
+    });
+    if (!next) throw notFound();
+    res.status(201).json({ flagged: flagged(next.reports ?? [], next.reviewed?.seen) });
+  });
+
+  const keepBody = z.object({ note: z.string().trim().min(3).max(300) });
+
+  // The signing agency read the reports and keeps the card. Withdrawing it instead uses the revoke route.
+  r.post('/credentials/:id/feedback/keep', async (req, res) => {
+    const { member, org } = await mustSignIn(req);
+    const { note } = keepBody.parse(req.body);
+    const next = await store.update('credentials', req.params.id, (c) => {
+      if (c.orgId !== org.id) throw notFound();
+      const reports = c.reports ?? [];
+      if (stateOfCard(c) !== 'valid' || !flagged(reports, c.reviewed?.seen)) throw new HttpError(409, { error: 'not_flagged' });
+      return { ...c, reviewed: { seen: reports.length, note, at: Date.now(), by: member.id } };
+    });
+    if (!next) throw notFound();
     res.json({ ok: true });
   });
 

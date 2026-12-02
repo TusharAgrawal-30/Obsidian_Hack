@@ -22,9 +22,11 @@
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "^5.3.0",
+    "@gsap/react": "^2.1.2",
     "@vladmandic/human": "^3.3.6",
     "express": "^5.3.0",
     "ffmpeg-static": "^5.2.0",
+    "gsap": "^3.15.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

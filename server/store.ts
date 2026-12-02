@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
 import type { CodeCheck, Outcome, StepMark } from './domain/score.ts';
+import type { JobReport, ReportReview } from './domain/feedback.ts';
 import type { LiveProblem, Recording } from './domain/live.ts';
 import type { FaceResult, SamePerson } from './domain/face.ts';
 import type { RequestStatus } from './domain/request.ts';
@@ -136,6 +137,8 @@ export type StoredCredential = {
   signature: string | null;
   revoked: Revocation | null;
   deleted?: { at: number } | null;
+  reports?: JobReport[];
+  reviewed?: ReportReview | null;
   createdAt: number;
 };
 

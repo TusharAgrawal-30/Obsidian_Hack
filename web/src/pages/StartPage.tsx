@@ -12,6 +12,7 @@ import {
   type Rubric,
   type Setup,
 } from '../api.ts';
+import { JobReports, ReviewQueue } from '../Feedback.tsx';
 import { go } from '../nav.ts';
 import { Problem } from '../Problem.tsx';
 
@@ -73,10 +74,28 @@ function SignIn({ onDone, hosted }: { onDone: () => void; hosted: boolean }) {
   }
 
   return (
-    <section className="sheet narrow">
-      <h1>Sign in</h1>
-      <p className="lede">Assessors open sessions and sign reviews. Employers request assessments. Anyone can check a card without signing in.</p>
-      <form onSubmit={submit} className="form">
+    <section className="sheet signin">
+      <div className="signin-intro">
+        <h1>Proof of work someone watched.</h1>
+        <p className="lede">One practical test, on camera, with a named witness. The result is a signed card anyone can check by scanning it.</p>
+        <ol className="flow">
+          <li>
+            <strong>Record</strong>
+            <span>The worker does the task in one take.</span>
+          </li>
+          <li>
+            <strong>Witness</strong>
+            <span>An assessor marks each step and signs.</span>
+          </li>
+          <li>
+            <strong>Check</strong>
+            <span>Anyone scans the card. Edits and withdrawals show.</span>
+          </li>
+        </ol>
+      </div>
+      <form onSubmit={submit} className="form panel">
+        <h2>Sign in</h2>
+        <p className="muted">For assessors and employers. Checking a card needs no account.</p>
         <label>
           Email
           <input name="email" type="email" required autoComplete="username" />
@@ -85,12 +104,16 @@ function SignIn({ onDone, hosted }: { onDone: () => void; hosted: boolean }) {
           Password
           <input name="password" type="password" required autoComplete="current-password" />
         </label>
-        {error && <p className="error">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" className="primary" disabled={busy}>
-          Sign in
+          {busy ? 'Signing in' : 'Sign in'}
         </button>
+        {!hosted && <small>No account yet? On this computer, run npm run add-member to create one.</small>}
       </form>
-      {!hosted && <p className="page-note">No account yet? On this computer, run npm run add-member to create one.</p>}
     </section>
   );
 }
@@ -206,7 +229,14 @@ function NewSession({ setup, me, request, onCancel }: { setup: Setup; me: Me; re
 
 function Queue({ rows, rubrics, onStart }: { rows: RequestRow[]; rubrics: Rubric[]; onStart: (r: RequestRow) => void }) {
   const waiting = rows.filter((r) => r.status === 'open' || r.status === 'in_progress');
-  if (waiting.length === 0) return null;
+  if (waiting.length === 0) {
+    return (
+      <>
+        <h2>Requests from employers</h2>
+        <p className="empty">No requests are waiting.</p>
+      </>
+    );
+  }
   return (
     <>
       <h2>Requests from employers</h2>
@@ -235,7 +265,14 @@ function Queue({ rows, rubrics, onStart }: { rows: RequestRow[]; rubrics: Rubric
 }
 
 function Recent({ rows }: { rows: AssessmentRow[] }) {
-  if (rows.length === 0) return null;
+  if (rows.length === 0) {
+    return (
+      <>
+        <h2>Recent assessments</h2>
+        <p className="empty">Nothing recorded yet. Open a session and the test appears here.</p>
+      </>
+    );
+  }
   return (
     <>
       <h2>Recent assessments</h2>
@@ -270,9 +307,11 @@ function AgencyHome({ setup, me }: { setup: Setup; me: Me }) {
   const [requests, setRequests] = useState<RequestRow[]>([]);
   const [request, setRequest] = useState<RequestRow | null>(null);
 
+  const loadRequests = () => api.requests().then(setRequests, () => setRequests([]));
+
   useEffect(() => {
     api.assessments().then(setAssessments, () => setAssessments([]));
-    api.requests().then(setRequests, () => setRequests([]));
+    loadRequests();
   }, []);
 
   function start(r: RequestRow) {
@@ -281,14 +320,21 @@ function AgencyHome({ setup, me }: { setup: Setup; me: Me }) {
   }
 
   return (
-    <>
-      <h1>New assessment</h1>
-      <p className="lede">Open a session for one worker. The worker gets a code that works once, for ten minutes.</p>
-      <NewSession key={request?.id ?? 'own'} setup={setup} me={me} request={request} onCancel={() => setRequest(null)} />
-      {!setup.speechCheck && <p className="page-note">Speech check is off on this server, so spoken codes will be marked "not checked".</p>}
-      <Queue rows={requests} rubrics={setup.rubrics} onStart={start} />
-      <Recent rows={assessments} />
-    </>
+    <div className="columns">
+      <div>
+        <h1>New assessment</h1>
+        <p className="lede">Open a session for one worker. The worker gets a code that works once, for ten minutes.</p>
+        <div className="panel">
+          <NewSession key={request?.id ?? 'own'} setup={setup} me={me} request={request} onCancel={() => setRequest(null)} />
+        </div>
+        {!setup.speechCheck && <p className="muted">Speech check is off on this server, so spoken codes will be marked "not checked".</p>}
+      </div>
+      <div>
+        <ReviewQueue rows={requests} onDone={loadRequests} />
+        <Queue rows={requests} rubrics={setup.rubrics} onStart={start} />
+        <Recent rows={assessments} />
+      </div>
+    </div>
   );
 }
 
@@ -340,7 +386,8 @@ function EmployerHome({ setup, me, onCredits }: { setup: Setup; me: Me; onCredit
   }
 
   return (
-    <>
+    <div className="columns">
+      <div>
       <h1>Request an assessment</h1>
       <p className="lede">
         {me.org.agencyName ?? 'Your assessment agency'} tests the worker on camera and signs the card. The card belongs to the worker,
@@ -350,7 +397,7 @@ function EmployerHome({ setup, me, onCredits }: { setup: Setup; me: Me; onCredit
         <strong>{credits}</strong> {credits === 1 ? 'request' : 'requests'} left. This is a pilot: requests are free and no payment is
         taken.
       </p>
-      <form onSubmit={submit} className="form">
+      <form onSubmit={submit} className="form panel">
         <label>
           Worker's full name
           <input name="workerName" required maxLength={80} autoComplete="off" />
@@ -370,10 +417,13 @@ function EmployerHome({ setup, me, onCredits }: { setup: Setup; me: Me; onCredit
           Send request
         </button>
       </form>
+      </div>
 
-      {rows && rows.length > 0 && (
-        <>
+      <div>
           <h2>Your requests</h2>
+          {rows === null && <div className="skeleton" aria-label="Loading requests" />}
+          {rows?.length === 0 && <p className="empty">No requests yet. Send one and follow it here until the card is issued.</p>}
+          {rows && rows.length > 0 && (
           <ul className="queue">
             {rows.map((r) => (
               <li key={r.id}>
@@ -399,12 +449,13 @@ function EmployerHome({ setup, me, onCredits }: { setup: Setup; me: Me; onCredit
                     </button>
                   )}
                 </div>
+                {r.card && r.card !== 'deleted' && <JobReports request={r} onSaved={refresh} />}
               </li>
             ))}
           </ul>
-        </>
-      )}
-    </>
+          )}
+      </div>
+    </div>
   );
 }
 
@@ -426,7 +477,14 @@ export function StartPage() {
   useEffect(refresh, []);
 
   if (failed) return <Problem message="The server is not reachable." action="Try again" onAction={refresh} />;
-  if (!setup || me === undefined) return <p className="page-note">Loading</p>;
+  if (!setup || me === undefined) {
+    return (
+      <section className="sheet" aria-label="Loading">
+        <div className="skeleton title" />
+        <div className="skeleton tall" />
+      </section>
+    );
+  }
   if (!me) return <SignIn hosted={setup.hosted} onDone={refresh} />;
 
   async function signOut() {
@@ -439,10 +497,11 @@ export function StartPage() {
   }
 
   return (
-    <section className="sheet narrow">
+    <section className="sheet">
       <div className="signed-in">
         <span>
-          {me.member.name}, {me.org.name}
+          <strong>{me.member.name}</strong>, {me.org.name}
+          <span className="tag">{me.org.kind === 'agency' ? 'Assessor' : 'Employer'}</span>
         </span>
         <button className="link" onClick={signOut}>
           Sign out

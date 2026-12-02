@@ -326,6 +326,30 @@ test('an employer request is tested by the linked agency and the card lands on t
   const listed = (await call('GET', '/requests', boss)).body.find((q: any) => q.id === made.body.id);
   assert.deepEqual([listed.status, listed.credentialId, listed.card, listed.phone], ['done', cardId, 'valid', null]);
 
+  // The employer reports jobs. Three poor ones in a row ask the agency to look; nothing is withdrawn by itself.
+  const report = (cookie: string, job: string, rating: string, reason = '') =>
+    call('POST', `/requests/${made.body.id}/feedback`, cookie, { job, rating, reason });
+  const jobsOnCard = async () => (await call('GET', `/credentials/${cardId}`, null)).body.jobs;
+  assert.equal((await report(a, 'Site 1', 'good')).body.error, 'employers_only');
+  assert.equal((await report(boss, 'Site 1', 'poor')).body.error, 'reason_needed');
+  assert.equal((await report(boss, 'Site 1', 'good')).status, 201);
+  assert.equal((await report(boss, 'site 1', 'good')).body.error, 'job_already_reported');
+  assert.equal((await report(boss, 'Site 2', 'poor', 'Joint came loose')).body.flagged, false);
+  assert.equal((await report(boss, 'Site 3', 'poor', 'Left copper bare')).body.flagged, false);
+  const keep = (cookie: string) => call('POST', `/credentials/${cardId}/feedback/keep`, cookie, { note: 'Spoke to the worker' });
+  assert.equal((await keep(a)).body.error, 'not_flagged');
+  assert.equal((await report(boss, 'Site 4', 'poor', 'Pipe leaked')).body.flagged, true);
+  assert.deepEqual(await jobsOnCard(), { good: 1, poor: 3, underReview: true });
+  const flaggedCard = (await call('GET', `/credentials/${cardId}`, null)).body;
+  assert.equal(flaggedCard.status, 'valid');
+  assert.ok(!JSON.stringify(flaggedCard).includes('Pipe leaked'));
+  const queued = (await call('GET', '/requests', a)).body.find((q: any) => q.id === made.body.id);
+  assert.deepEqual([queued.feedback.flagged, queued.feedback.reports.length], [true, 4]);
+  assert.equal((await keep(b)).status, 404);
+  assert.equal((await keep(boss)).status, 404);
+  assert.equal((await keep(a)).status, 200);
+  assert.deepEqual(await jobsOnCard(), { good: 1, poor: 3, underReview: false });
+
   // The worker deletes their data with the private link the assessor handed over.
   const links = (await call('GET', `/assessments/${assessmentId}`, a)).body.links;
   assert.equal(links.card.endsWith(`/c/${cardId}`), true);
@@ -348,6 +372,8 @@ test('an employer request is tested by the linked agency and the card lands on t
   assert.equal((await call('POST', `/credentials/${cardId}/revoke`, a, { reason: 'too late' })).body.error, 'deleted');
   const after = (await call('GET', '/requests', boss)).body.find((q: any) => q.id === made.body.id);
   assert.deepEqual([after.workerName, after.card], ['', 'deleted']);
+  assert.deepEqual(after.feedback.reports, []);
+  assert.equal((await report(boss, 'Site 5', 'good')).body.error, 'card_not_valid');
   const row = (await call('GET', '/assessments', a)).body.find((r: any) => r.id === assessmentId);
   assert.deepEqual([row.workerName, row.deleted], ['', true]);
 
