@@ -1,0 +1,10 @@
+{
+  "name": "HunarGo",
+  "short_name": "HunarGo",
+  "description": "Book a verified local kaarigar. Every job ends in a receipt the customer signs.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e8",
+  "theme_color": "#14110f",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

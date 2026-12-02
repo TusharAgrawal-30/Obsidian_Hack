@@ -16,6 +16,11 @@
     "add-member": "node --env-file-if-exists=.env scripts/add-member.ts",
     "smoke": "node scripts/smoke.ts",
     "voice": "node --env-file-if-exists=.env scripts/make-voice.ts",
+    "hunar": "node scripts/hunar.ts",
+    "hunar:setup": "npm install && npm --prefix hunargo install && npm run hunar:build && npm run hunar:seed",
+    "hunar:build": "npm run build && npm --prefix hunargo run build",
+    "hunar:seed": "node scripts/hunar-seed.ts",
+    "hunar:test": "npm test && npm --prefix hunargo test",
     "hooks": "node .whackiest/bin/whack.js install",
     "commit:preview": "node .whackiest/bin/whack.js suggest",
     "readme": "node .whackiest/bin/whack.js readme"

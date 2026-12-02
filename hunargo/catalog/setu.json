@@ -1,0 +1,67 @@
+{
+  "comment": "How HunarPass rubrics map onto HunarGo jobs. steps are rubric step ids from hunarpass/rubrics/*.json, each with a prompt for a photo taken on a real job. gated issues are pinged only to workers whose card for that rubric is live or newly issued.",
+  "rubrics": [
+    {
+      "id": "wire-joint",
+      "trade": "electrician",
+      "task": "Join two wires, then prove the joint holds and conducts",
+      "taskHi": "दो तार जोड़ें, फिर दिखाएँ कि जोड़ मज़बूत है और उसमें से करंट जाता है",
+      "covers": ["wiring_fault", "mcb_trip", "switch_board", "light_fitting", "other_electric"],
+      "gated": ["wiring_fault", "mcb_trip"],
+      "steps": [
+        {
+          "id": "isolate",
+          "rubric": "Shows the battery is disconnected before touching the wires",
+          "en": "Power is off: MCB down, or the tester shows no current",
+          "hi": "बिजली बंद है: MCB नीचे, या टेस्टर में करंट नहीं"
+        },
+        {
+          "id": "twist",
+          "rubric": "Twists the bare ends together tightly",
+          "en": "Bare ends twisted tight, before taping",
+          "hi": "टेप से पहले, खुले सिरे कसकर मरोड़े हुए"
+        },
+        {
+          "id": "insulate",
+          "rubric": "Covers all bare copper with insulating tape",
+          "en": "All copper covered: no bare wire showing",
+          "hi": "सारा तांबा ढका हुआ: कोई खुला तार नहीं"
+        },
+        {
+          "id": "lamp",
+          "rubric": "Continuity test: the lamp lights through the joint for 5 seconds on camera",
+          "en": "Power back on: the light, fan or socket works",
+          "hi": "बिजली वापस चालू: बल्ब, पंखा या सॉकेट चल रहा है"
+        }
+      ]
+    },
+    {
+      "id": "pipe-joint",
+      "trade": "plumber",
+      "task": "Join two threaded pipes with a coupler, then prove the joint does not leak under pressure",
+      "taskHi": "दो चूड़ीदार पाइप को कपलर से जोड़ें, फिर दिखाएँ कि दबाव में जोड़ से पानी नहीं रिसता",
+      "covers": ["pipe_leak", "other_plumbing"],
+      "gated": [],
+      "steps": [
+        {
+          "id": "tape",
+          "rubric": "Wraps thread tape clockwise, 4 to 6 turns, on each outside thread",
+          "en": "Thread tape on, 4 to 6 turns, before joining",
+          "hi": "जोड़ने से पहले चूड़ी पर 4 से 6 बार टेप लिपटा हुआ"
+        },
+        {
+          "id": "tighten",
+          "rubric": "Screws both pipes into the coupler by hand, then tightens them with a pipe wrench",
+          "en": "Joint tightened with the pipe wrench",
+          "hi": "पाइप रिंच से कसा हुआ जोड़"
+        },
+        {
+          "id": "dry",
+          "rubric": "Leak test: wipes the joint and holds a dry tissue to it for 10 seconds on camera; the tissue stays dry",
+          "en": "Water on: a dry tissue held on the joint stays dry",
+          "hi": "पानी चालू: जोड़ पर रखा सूखा टिशू सूखा रहता है"
+        }
+      ]
+    }
+  ]
+}
