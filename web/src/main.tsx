@@ -1,6 +1,8 @@
 import '@fontsource-variable/anek-latin/wdth.css';
 import './styles.css';
+import './theme.css';
 import { Component, StrictMode, useEffect, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { StartPage } from './pages/StartPage.tsx';
 import { RecordPage } from './pages/RecordPage.tsx';
@@ -28,7 +30,16 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 function App() {
   const [path, setPath] = useState(location.pathname);
   useEffect(() => {
-    const onPop = () => setPath(location.pathname);
+    // Cross-fade between pages where the browser can; the update is flushed inside the transition.
+    const onPop = () => {
+      const next = location.pathname;
+      const motion = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (motion && 'startViewTransition' in document) {
+        (document as Document & { startViewTransition: (cb: () => void) => unknown }).startViewTransition(() => flushSync(() => setPath(next)));
+      } else {
+        setPath(next);
+      }
+    };
     addEventListener('popstate', onPop);
     return () => removeEventListener('popstate', onPop);
   }, []);
@@ -47,7 +58,7 @@ function App() {
           <span className="masthead-note">Practical assessment record</span>
           {hunargo && (
             <a className="masthead-go" href={hunargo}>
-              HunarGo →
+              Hunar home
             </a>
           )}
         </header>

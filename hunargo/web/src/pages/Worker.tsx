@@ -93,7 +93,7 @@ function Auth({ setup, onDone }: { setup: Setup; onDone: () => void }) {
       />
       {mode === 'signup' && (
         <>
-          <label>{t('trades')}</label>
+          <div className="label">{t('trades')}</div>
           <div className="chips">
             {setup.catalog.trades.map((tr) => (
               <button
@@ -369,7 +369,7 @@ function ActiveJob({ job, onChange }: { job: JobView; onChange: () => void }) {
       {job.status === 'arrived' && (
         <>
           <XrayChecklist job={job} onChange={onChange} />
-          <label>{t('after_photo')}</label>
+          <div className="label">{t('after_photo')}</div>
           <PhotoPick label={photo ? t('retake_photo') : t('take_photo')} photo={photo} onPhoto={setPhoto} />
           <label htmlFor={`amt-${job.id}`}>{t('final_amount')}</label>
           <input id={`amt-${job.id}`} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
@@ -470,7 +470,7 @@ function WalkIn({ setup, trades, onClose }: { setup: Setup; trades: string[]; on
   return (
     <section className="sheet">
       <h1>{t('new_walkin')}</h1>
-      <label>{t('work_type')}</label>
+      <div className="label">{t('work_type')}</div>
       <IssuePicker setup={setup} value={issue?.id ?? null} onChange={setIssue} trades={trades} />
       {issue && <p className="hint">{t('price_band', { min: rupees(issue.min), max: rupees(issue.max) })}</p>}
       <label htmlFor="walkin-amt">{t('amount')}</label>

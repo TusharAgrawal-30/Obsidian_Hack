@@ -82,7 +82,9 @@ export function ConfirmForm({ job, needIdentity }: { job: JobView; needIdentity:
       )}
       {amount > 0 && (
         <>
-          <label>&nbsp;</label>
+          <div className="label" aria-hidden>
+            &nbsp;
+          </div>
           <div className="seg" role="group">
             <button type="button" aria-pressed={paid === 'now'} onClick={() => setPaid('now')}>
               {t('paid_now')}
@@ -103,7 +105,7 @@ export function ConfirmForm({ job, needIdentity }: { job: JobView; needIdentity:
           )}
         </>
       )}
-      <label>{t('your_rating')}</label>
+      <div className="label">{t('your_rating')}</div>
       <Stars value={stars} onChange={setStars} />
       <ErrorLine code={error} />
       <button className="go block huge" style={{ marginTop: 14 }} disabled={busy || stars === 0}>

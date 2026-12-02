@@ -636,6 +636,9 @@ html:has(.lp) {
 .lp .lp-paper .xray {
   margin: 0;
 }
+.lp .lp-paper .muted {
+  color: #5f564e;
+}
 .lp .lp-qr-row {
   display: flex;
   align-items: center;

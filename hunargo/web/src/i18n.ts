@@ -515,7 +515,10 @@ export function errorKey(code: string): Key {
 }
 
 export function storedLang(): Lang {
-  return localStorage.getItem('hg_lang') === 'en' ? 'en' : 'hi';
+  const saved = localStorage.getItem('hg_lang');
+  if (saved === 'en' || saved === 'hi') return saved;
+  // First visit: follow the browser. Workers' phones are usually Hindi, a judge's laptop usually English.
+  return navigator.language?.toLowerCase().startsWith('hi') ? 'hi' : 'en';
 }
 
 export const LangContext = createContext<{ lang: Lang; setLang: (l: Lang) => void }>({ lang: 'hi', setLang: () => {} });

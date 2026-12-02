@@ -148,7 +148,7 @@ function BookForm({ setup }: { setup: Setup }) {
 
       {picking && (
         <div style={{ marginTop: 14 }}>
-          <label>{t('ai_off')}</label>
+          <div className="label">{t('ai_off')}</div>
           <IssuePicker setup={setup} value={issue?.id ?? null} onChange={setIssue} />
           {issue && <p className="hint">{t('price_band', { min: rupees(issue.min), max: rupees(issue.max) })}</p>}
         </div>

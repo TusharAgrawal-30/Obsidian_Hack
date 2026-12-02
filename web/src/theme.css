@@ -1,0 +1,273 @@
+/*
+ * Hunar design system, HunarPass layer. Loaded after styles.css and setu.css, so these rules win.
+ * The token block (--h-*) is identical in HunarGo (hunargo/web/src/theme.css): change both together.
+ *
+ *   Paper    cold mineral grey, never cream
+ *   Ink      deep navy
+ *   Accent   verdigris, the green of a verified tick. The only accent.
+ *   Red/amber are states only: failed check, draft, fading.
+ *   Shapes   pill buttons, 16px surfaces, 12px inputs. Nothing else.
+ *   Motion   transform and opacity only, 120-320ms, one easing, off under prefers-reduced-motion.
+ */
+:root {
+  --h-paper: #edf0f2;
+  --h-surface: #fafbfc;
+  --h-ink: #0e1a2b;
+  --h-ink-2: #364454;
+  --h-muted: #506070;
+  --h-line: #d2d9df;
+  --h-line-strong: #b7c1ca;
+  --h-accent: #0a7a5f;
+  --h-accent-ink: #064b3a;
+  --h-accent-soft: #d6eee6;
+  --h-warn: #8a5600;
+  --h-warn-soft: #fbefd4;
+  --h-bad: #b3261e;
+  --h-bad-soft: #fbe4e1;
+  --h-r-surface: 16px;
+  --h-r-input: 12px;
+  --h-shadow: 0 1px 0 rgb(14 26 43 / 0.04), 0 12px 28px -18px rgb(14 40 70 / 0.34);
+  --h-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --h-font: 'Anek Latin Variable', 'Noto Sans Devanagari', 'Nirmala UI', 'Kohinoor Devanagari', system-ui, sans-serif;
+
+  /* Map the older HunarPass tokens onto the system. */
+  --paper: var(--h-surface);
+  --wash: #e4e9ed;
+  --ink: var(--h-ink);
+  --muted: var(--h-muted);
+  --rule: var(--h-line);
+  --blue: var(--h-accent);
+  --blue-wash: var(--h-accent-soft);
+  --pass: var(--h-accent);
+  --pass-wash: var(--h-accent-soft);
+  --fail: var(--h-bad);
+  --fail-wash: var(--h-bad-soft);
+  --unsure: var(--h-warn);
+  --unsure-wash: var(--h-warn-soft);
+  --type: var(--h-font);
+}
+
+body {
+  background: var(--h-paper);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2 {
+  letter-spacing: -0.02em;
+}
+
+/* ---------- masthead: the same bar as the Hub ---------- */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+  padding: 12px max(16px, calc((100% - 1080px) / 2));
+  background: color-mix(in srgb, var(--h-paper) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid var(--h-line);
+}
+.wordmark {
+  font-size: 22px;
+  font-stretch: 112%;
+  letter-spacing: -0.02em;
+}
+.masthead-go {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1.5px solid var(--h-line-strong);
+  border-radius: 999px;
+  background: var(--h-surface);
+  color: var(--h-ink);
+  transition:
+    border-color 200ms var(--h-ease),
+    transform 140ms var(--h-ease);
+}
+.masthead-go:hover {
+  border-color: var(--h-ink);
+}
+
+/* ---------- surfaces ---------- */
+.sheet.narrow {
+  padding: 32px;
+  border: 1px solid var(--h-line);
+  border-radius: var(--h-r-surface);
+  background: var(--h-surface);
+  box-shadow: var(--h-shadow);
+}
+
+/* ---------- buttons ---------- */
+.primary,
+.secondary {
+  border-radius: 999px;
+  transition:
+    transform 140ms var(--h-ease),
+    background-color 200ms var(--h-ease),
+    border-color 200ms var(--h-ease),
+    box-shadow 200ms var(--h-ease);
+}
+.primary {
+  background: var(--h-ink);
+  padding: 12px 26px;
+}
+.primary.stop {
+  background: var(--h-bad);
+}
+.secondary {
+  border: 1.5px solid var(--h-ink);
+  background: var(--h-surface);
+  color: var(--h-ink);
+  padding: 8px 20px;
+}
+@media (hover: hover) {
+  .primary:not(:disabled):not(.stop):hover {
+    background: var(--h-accent-ink);
+    box-shadow: 0 12px 24px -14px rgb(6 75 58 / 0.9);
+  }
+  .secondary:not(:disabled):hover {
+    background: var(--h-paper);
+  }
+}
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* ---------- forms ---------- */
+.form input:not([type='checkbox']),
+.form select,
+.sign input {
+  padding: 12px 14px;
+  border: 1.5px solid var(--h-line-strong);
+  border-radius: var(--h-r-input);
+  background: var(--h-surface);
+  transition:
+    border-color 160ms var(--h-ease),
+    box-shadow 160ms var(--h-ease);
+}
+.form input:not([type='checkbox']):focus,
+.form select:focus,
+.sign input:focus {
+  border-color: var(--h-accent);
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(10 122 95 / 0.18);
+}
+:focus-visible {
+  outline: 3px solid var(--h-accent);
+  outline-offset: 3px;
+}
+.tag {
+  border-radius: 999px;
+  border-color: var(--h-line-strong);
+  padding: 0 10px;
+}
+
+/* ---------- the card page: the inspection tag is the product, so it gets the polish ---------- */
+.verdict {
+  border-radius: 12px;
+}
+.tag-card {
+  border: 2px solid var(--h-ink);
+  border-radius: 20px;
+  background: var(--h-surface);
+  box-shadow: 0 30px 60px -34px rgb(14 40 70 / 0.5);
+}
+.tag-card::before {
+  border-color: var(--h-accent);
+  background: var(--h-paper);
+}
+.tag-facts {
+  border-color: var(--h-line-strong);
+  border-width: 1px;
+}
+.stamp {
+  border-radius: 8px;
+  animation: h-stamp 480ms cubic-bezier(0.2, 1.4, 0.4, 1) 250ms both;
+}
+@keyframes h-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(1.9);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-3deg) scale(0.94);
+  }
+  to {
+    transform: rotate(-3deg) scale(1);
+  }
+}
+
+/* ---------- motion ---------- */
+/* The page settles in once when the route changes. */
+main > * {
+  animation: h-enter 320ms var(--h-ease) both;
+}
+@keyframes h-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: var(--h-ease);
+}
+.page-note:only-child {
+  position: relative;
+  overflow: hidden;
+  min-height: 112px;
+  border-radius: var(--h-r-surface);
+  background: var(--h-line);
+  color: transparent;
+}
+.page-note:only-child::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: h-shimmer 1.3s var(--h-ease) infinite;
+}
+@keyframes h-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main > *,
+  .stamp,
+  .page-note:only-child::after {
+    animation: none !important;
+  }
+  .primary,
+  .secondary,
+  .masthead-go,
+  .form input,
+  .form select {
+    transition: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 520px) {
+  .sheet.narrow {
+    padding: 22px 18px;
+  }
+  .masthead-note {
+    display: none;
+  }
+}

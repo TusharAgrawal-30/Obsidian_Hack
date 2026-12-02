@@ -277,7 +277,8 @@ button.small {
 }
 
 /* forms */
-label {
+label,
+.label {
   display: block;
   font-weight: 600;
   margin: 12px 0 6px;
@@ -861,7 +862,7 @@ dl.facts dd {
   display: grid;
   place-items: center;
   font-size: 0.75rem;
-  color: var(--muted);
+  color: #5c534b;
   text-align: center;
   padding: 6px;
 }
