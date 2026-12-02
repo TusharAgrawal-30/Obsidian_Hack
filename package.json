@@ -21,6 +21,7 @@
     "hunar:build": "npm run build && npm --prefix hunargo run build",
     "hunar:seed": "node scripts/hunar-seed.ts",
     "hunar:test": "npm test && npm --prefix hunargo test",
+    "hunar:smoke": "node scripts/hunar-smoke.ts",
     "hooks": "node .whackiest/bin/whack.js install",
     "commit:preview": "node .whackiest/bin/whack.js suggest",
     "readme": "node .whackiest/bin/whack.js readme"

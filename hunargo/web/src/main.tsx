@@ -15,6 +15,7 @@ import { Receipt } from './pages/Receipt.tsx';
 import { Khata } from './pages/Khata.tsx';
 import { Kamai } from './pages/Kamai.tsx';
 import { Ops } from './pages/Ops.tsx';
+import { Monitor } from './pages/Monitor.tsx';
 import { Pulse } from './pages/Pulse.tsx';
 import { Referral } from './pages/Referral.tsx';
 
@@ -45,6 +46,8 @@ function route(path: string) {
       return id ? <Referral id={id} /> : <Home />;
     case 'ops':
       return <Ops />;
+    case 'monitor':
+      return <Monitor />;
     default:
       return <Home />;
   }
@@ -65,7 +68,7 @@ function App() {
     localStorage.setItem('hg_lang', l);
     setLangState(l);
   };
-  const wide = path === '/ops';
+  const wide = path === '/ops' || path === '/monitor';
   // The landing page brings its own navigation and theme.
   if (path === '/') {
     return (

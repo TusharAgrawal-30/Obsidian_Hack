@@ -15,6 +15,9 @@ import { keyFromEnv } from '../server/keys.ts';
 import { hashPassword } from '../server/domain/auth.ts';
 import { GO_DIR, GO_URL, PASS_URL } from './hunar-config.ts';
 
+// HunarGo's data folder, as its own store resolves it.
+const GO_DATA = process.env.HUNARGO_DATA_DIR ?? join(GO_DIR, '.data');
+
 if (hosted || keyFromEnv) {
   console.error('hunar:seed writes demo cards with a local key. Run it without Supabase or SIGNING_KEY_PEM set.');
   process.exit(1);
@@ -31,7 +34,7 @@ execFileSync(process.execPath, ['scripts/seed.ts'], {
 });
 
 type SeededCard = { id: string; payload: CredentialPayload; signature: string; revoked: null; createdAt: number };
-const goDb = JSON.parse(readFileSync(join(GO_DIR, '.data', 'db.json'), 'utf8')) as { passcards: Record<string, SeededCard> };
+const goDb = JSON.parse(readFileSync(join(GO_DATA, 'db.json'), 'utf8')) as { passcards: Record<string, SeededCard> };
 const cards = Object.values(goDb.passcards);
 
 const now = Date.now();
@@ -90,7 +93,7 @@ for (const c of cards) {
   await store.put('credentials', { id: p.id, orgId: ORG, payload: p, signature: c.signature, revoked: null, createdAt: c.createdAt });
 }
 
-const goLogins = readFileSync(join(GO_DIR, '.data', 'demo-logins.txt'), 'utf8');
+const goLogins = readFileSync(join(GO_DATA, 'demo-logins.txt'), 'utf8');
 const lines = [
   'HunarPass + HunarGo demo',
   '',

@@ -224,7 +224,10 @@ export function seedDb(now = Date.now()): SeedDb {
       const booked = xrayed || rand() < 0.4;
       const cameBack = xrayed && story === 'came_back' && cameBackLeft > 0 && rubric!.id === passRubric;
       if (cameBack) cameBackLeft--;
-      const xray = xrayed ? xrayFor(issue.id, id('j', n), cameBack) : null;
+      const drawn = xrayed ? xrayFor(issue.id, id('j', n), cameBack) : null;
+      // A new card has not been proven on a job yet (pulse: test_only). Drawn anyway, so the random
+      // sequence, and every other worker's seeded history, stays the same.
+      const xray = story === 'new' ? null : drawn;
       const paidLater = bad ? rand() < 0.7 : rand() < 0.1;
       const payload: ReceiptPayload = {
         v: 1,

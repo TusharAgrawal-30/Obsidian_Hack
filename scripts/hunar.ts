@@ -6,6 +6,7 @@
 //
 // PASS_PORT and GO_PORT move the ports. Ctrl+C stops everything.
 import { spawn, type ChildProcess } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { GO_DIR, GO_PORT, GO_URL, PASS_PORT, PASS_URL, ROOT } from './hunar-config.ts';
@@ -72,8 +73,10 @@ if (share) {
   }
 }
 
+// Both apps hash device keys with the same secret, so the monitor counts a phone using both apps once.
+const MONITOR_SALT = randomBytes(16).toString('hex');
 const node = (cwd: string, env: Record<string, string>) =>
-  spawn(process.execPath, ['--env-file-if-exists=.env', 'server/main.ts'], { cwd, env: { ...process.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  spawn(process.execPath, ['--env-file-if-exists=.env', 'server/main.ts'], { cwd, env: { ...process.env, MONITOR_SALT, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
 
 const pass = node(ROOT, {
   PORT: String(PASS_PORT),
@@ -100,6 +103,7 @@ setTimeout(() => {
   console.log('');
   console.log(`  HunarGo    ${goPublic}     (start here: the story page)`);
   console.log(`  HunarPass  ${passPublic}`);
+  console.log(`  Monitor    ${goPublic}/monitor   (live traffic, errors, response times, devices: both apps)`);
   console.log(`  Logins     .data/hunar-logins.txt   (npm run hunar:seed makes them)`);
   console.log('');
 }, 1500);

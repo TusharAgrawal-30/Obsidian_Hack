@@ -31,6 +31,24 @@ For phones, run `npm run hunar -- --share`. It opens a public HTTPS link for eac
 
 `npm run hunar:seed` resets the demo at any time. `npm run hunar:test` runs both test suites. `PASS_PORT` and `GO_PORT` move the ports.
 
+`npm run hunar:smoke` checks the whole bridge end to end in about a minute: both apps on spare ports with throwaway data (your demo data is not touched), every link between them, and the ways trust is meant to break (a withdrawn card, edited records, one app down). Run it before presenting.
+
+Before presenting on phones, open both `--share` links on each phone once. The free tunnel can be slow on first load (localhost.run serves one tunnel per laptop fast and throttles the second); after that the app files are cached on the phone.
+
+## Live monitor
+
+**http://localhost:8790/monitor** (or the HunarGo `--share` link + `/monitor`; `npm run hunar` prints it, and HunarPass `/monitor` leads there). One page for both apps, refreshed every 2 seconds:
+
+- **Requests per minute**, per app, with a 30-minute chart.
+- **Failed requests** (any 4xx or 5xx, server errors counted apart) and the error rate.
+- **Response time**: average and P95 per minute, plus P50/P99/slowest over 5 minutes.
+- **Active devices**: phones and browsers seen in the last 5 minutes. A phone using both apps counts once.
+- A **live request log** (new rows flash as they arrive), the busiest routes, and each server's health: uptime, memory, event-loop delay, traffic mix.
+
+Every number is counted by the servers from the requests they actually handle (`server/monitor.ts`, the same file in both apps). Nothing is entered by hand or simulated. The dashboard's own refreshes are not counted, so watching it does not move it. The log never shows ids, phone numbers or IP addresses: ids become `:id`, and a device is a keyed hash of IP address and browser that stays on the server. Each app also serves its own numbers as JSON at `/api/metrics`.
+
+To show it to a judge: open `/monitor` on a laptop, hand them a phone with the HunarGo link, and let them sign in with a wrong PIN, book a job, open a card. Each action appears in the log within 2 seconds, and the wrong PIN shows as a failed request.
+
 ## What flows between them
 
 ```
@@ -72,6 +90,8 @@ To show tampering on the HunarPass side: `npm run tamper -- c_demo03anita`. Huna
 | `server/domain/setu.ts` (+ test) | What HunarPass accepts: field record and referral shapes, its own review rule, referral rules |
 | `web/src/setu.tsx`, `setu.css` | The "Since the test" strip under the card, the `/g/:id` referral page, the HunarGo link in the masthead |
 | `scripts/hunar.ts` | Runs both apps, each pointed at the other; `--share` adds public links |
+| `server/monitor.ts` (+ test) | Request counting for the live monitor. Copied in `hunargo/server/`; HunarGo's `server/dashboard.ts` merges both apps for `/monitor` |
+| `scripts/hunar-smoke.ts` | `npm run hunar:smoke`: the end-to-end check of both apps, the bridge and the monitor |
 | `scripts/hunar-seed.ts` | Seeds HunarGo with cards signed by HunarPass's key, and copies those cards into HunarPass |
 | `hunargo/docs/SETU.md` | HunarGo's side: X-ray receipts, card pulse, referral, safety gate |
 
@@ -93,4 +113,4 @@ Environment, when running the apps separately:
 - HunarPass shows the field record and re-applies its review rule, but it does not yet put a card under review by itself. An assessor decides.
 - A referral carries only the worker's first name and last initial. The assessor types the full name from the photo ID.
 - The seeded cards have no test video on this laptop. Their card pages say so.
-- Both apps keep data in local files. The `--share` links are free tunnels that change on every start.
+- Both apps keep data in local files. The `--share` links are free tunnels that change on every start, and the second one can be slow on first load.

@@ -28,6 +28,8 @@ export function Home() {
       </section>
       <p className="center">
         <Link to="/ops">{t('live_map')} →</Link>
+        {'   '}
+        <Link to="/monitor">{t('live_monitor')} →</Link>
       </p>
     </>
   );
