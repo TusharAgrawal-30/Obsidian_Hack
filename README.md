@@ -280,15 +280,15 @@ hunarpass/
 │   ├── copy-models.ts
 │   ├── hunar-config.ts
 │   ├── hunar-seed.ts
-│   ├── hunar.ts
-│   └── … 3 more
+│   ├── hunar-smoke.ts
+│   └── … 4 more
 ├── server/   # backend server code
 │   ├── api.test.ts
 │   ├── app.ts
+│   ├── assets.ts
 │   ├── backend.ts
 │   ├── config.test.ts
-│   ├── config.ts
-│   └── … 14 more
+│   └── … 17 more
 ├── supabase/
 │   └── schema.sql
 ├── web/   # web frontend
